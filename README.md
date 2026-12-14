@@ -9,7 +9,7 @@
 
 1. בסביבת `InformationSystem`, להריץ `pip install -r requirements.txt`
 2. להעתיק את `‎.env.example` לקובץ חדש בשם `‎.env`, ולמלא בו את הסיסמה ל-MySQL ואת `SECRET_KEY`
-3. ב-Workbench: להריץ את `sql/schema.sql`
+3. ב-Workbench, להריץ לפי הסדר: `sql/schema.sql`, `sql/fixed_slots.sql`, `sql/seed.sql`
 4. להריץ `flask --app app run --debug`, ואז לפתוח בדפדפן את http://127.0.0.1:5000
 
 ## קבצי SQL
@@ -17,6 +17,8 @@
 | קובץ | מה יש בו |
 | --- | --- |
 | `sql/schema.sql` | יצירת הסכמה `fittau` ו-10 הטבלאות. מוחק ובונה מחדש בכל הרצה. |
+| `sql/fixed_slots.sql` | הלוח השבועי הקבוע: 26 מועדים, 22 רגילים ו-4 מיוחדים. 1 = ראשון, 7 = שבת. |
+| `sql/seed.sql` | נתוני הבדיקה מחלק א׳: מנהלים, מאמנים, מתאמנים, מנויים, אימונים והרשמות. כל הנתונים פיקטיביים. |
 | `sql/reports.sql` | חמשת הדוחות מחלק א׳, סעיפים 3.1 עד 3.5, כפי שהוגשו. |
 
 ## שינויים מחלק א׳
