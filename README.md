@@ -8,7 +8,7 @@
 ## הרצה מקומית
 
 1. בסביבת `InformationSystem`, להריץ `pip install -r requirements.txt`
-2. להעתיק את `‎.env.example` לקובץ חדש בשם `‎.env`, ולמלא בו את הסיסמה ל-MySQL ואת `SECRET_KEY`
+2. להעתיק את `‎.env.example` לקובץ חדש בשם `‎.env`, ולמלא בו את הסיסמה ל-MySQL ואת `SECRET_KEY` . השורה `FAKE_NOW=2027-01-11 10:00` נשארת כמו שהיא: נתוני הבדיקה בנויים כאילו היום הוא 11.01.2027, יום ההגשה. בשרת בענן משאירים אותה ריקה.
 3. ב-Workbench, להריץ לפי הסדר: `sql/schema.sql`, `sql/fixed_slots.sql`, `sql/seed.sql`
 4. להריץ `flask --app app run --debug`, ואז לפתוח בדפדפן את http://127.0.0.1:5000
 
