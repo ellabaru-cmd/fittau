@@ -21,3 +21,6 @@ MAX_REGULAR_PARTICIPANTS = 20  # מקסימום משתתפים באימון רג
 WEEKLY_REGULAR_LIMIT = 3       # מקסימום אימונים רגילים בשבוע
 FREE_SPECIAL_PER_MONTH = 2     # אימונים מיוחדים חינם בחודש
 TIMEZONE = 'Asia/Jerusalem'
+
+# זמן מדומה לבדיקות, בפורמט 2027-01-20 09:00. ריק = הזמן האמיתי
+FAKE_NOW = os.getenv('FAKE_NOW', '')
