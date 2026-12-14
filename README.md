@@ -9,7 +9,7 @@
 
 1. בסביבת `InformationSystem`, להריץ `pip install -r requirements.txt`
 2. להעתיק את `‎.env.example` לקובץ חדש בשם `‎.env`, ולמלא בו את הסיסמה ל-MySQL ואת `SECRET_KEY` . השורה `FAKE_NOW=2027-01-11 10:00` נשארת כמו שהיא: נתוני הבדיקה בנויים כאילו היום הוא 11.01.2027, יום ההגשה. בשרת בענן משאירים אותה ריקה.
-3. ב-Workbench, להריץ לפי הסדר: `sql/schema.sql`, `sql/fixed_slots.sql`, `sql/seed.sql`
+3. ב-Workbench, להריץ לפי הסדר: `sql/schema.sql`, `sql/fixed_slots.sql`, `sql/seed.sql`, `sql/test_accounts.sql`
 4. להריץ `flask --app app run --debug`, ואז לפתוח בדפדפן את http://127.0.0.1:5000
 
 ## קבצי SQL
@@ -19,7 +19,16 @@
 | `sql/schema.sql` | יצירת הסכמה `fittau` ו-10 הטבלאות. מוחק ובונה מחדש בכל הרצה. |
 | `sql/fixed_slots.sql` | הלוח השבועי הקבוע: 26 מועדים, 22 רגילים ו-4 מיוחדים. 1 = ראשון, 7 = שבת. |
 | `sql/seed.sql` | נתוני הבדיקה מחלק א׳: מנהלים, מאמנים, מתאמנים, מנויים, אימונים והרשמות. כל הנתונים פיקטיביים. |
+| `sql/test_accounts.sql` | סיסמה ידועה לשלושה חשבונות בדיקה: מנהלת ושני מתאמנים. |
 | `sql/reports.sql` | חמשת הדוחות מחלק א׳, סעיפים 3.1 עד 3.5, כפי שהוגשו. |
+
+## חשבונות בדיקה
+
+| תפקיד | אימייל | סיסמה |
+| --- | --- | --- |
+| מנהלת | manager1@fittau.test | Fittau2027! |
+| מתאמן, מנוי שנתי | ori.shapira2@fittau.test | Fittau2027! |
+| מתאמן, מנוי שנתי | omer.friedman3@fittau.test | Fittau2027! |
 
 ## שינויים מחלק א׳
 
