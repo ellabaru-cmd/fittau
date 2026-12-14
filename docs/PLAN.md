@@ -100,7 +100,7 @@ fittau/
 
 &#91;embedded content: ציר זמנים · 10 שלבים, 4 שבועות\]
 
-שלבי המתאמן והמנהל רצים במקביל, כל אחד אצל שותפה אחרת. שניהם נשענים על ה-seed ועל ההתחברות, ולכן אלה נגמרים קודם.
+שלבי המתאמן והמנהל יכולים לרוץ במקביל. שניהם נשענים על ה-seed ועל ההתחברות, ולכן אלה נגמרים קודם.
 
 **נקודות בדיקה בסוף כל שבוע**
 
@@ -151,7 +151,7 @@ fittau/
 
 | מזהה | משימה | איפה | צעדים מעשיים | גמור כאשר | בוצע | הערות | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.1 | repository משותף | אתר GitHub, Terminal | 1. ‏יצירת repository חדש בשם `fittau`: פרטי, עם README ו-`.gitignore` מסוג Python.<br>2. ‏בהגדרות (Settings > Collaborators): הזמנת אלה ואבישג, והוספת חשבון המתרגל מההנחיות.<br>3. ‏כל אחת מריצה `git clone <url>` לתיקייה בלי עברית ובלי רווחים בנתיב, למשל `~/projects/fittau`.<br>4. ‏פתיחת התיקייה ב-PyCharm (Open). | שלושתכן עשו push ו-pull של שינוי קטן | ✅ |  | [#1](https://github.com/ellabaru-cmd/fittau/issues/1) |
+| 0.1 | repository משותף | אתר GitHub, Terminal | 1. ‏יצירת repository חדש בשם `fittau`: פרטי, עם README ו-`.gitignore` מסוג Python.<br>2. ‏בהגדרות (Settings > Collaborators): הזמנת חברות הצוות, והוספת חשבון המתרגל מההנחיות.<br>3. ‏כל אחת מריצה `git clone <url>` לתיקייה בלי עברית ובלי רווחים בנתיב, למשל `~/projects/fittau`.<br>4. ‏פתיחת התיקייה ב-PyCharm (Open). | שלושתכן עשו push ו-pull של שינוי קטן | ✅ |  | [#1](https://github.com/ellabaru-cmd/fittau/issues/1) |
 | 0.2 | שלד Flask | PyCharm · `app.py`, `templates/layout.html`, `templates/index.html`, `static/` | 1. ‏יצירת התיקיות לפי מבנה התיקיות למעלה.<br>2. ‏ב-`app.py`: `app = Flask(__name__)` ו-route ל-`/` שמחזיר `render_template('index.html')`.<br>3. ‏בקובץ `layout.html`: התגית `<html dir="rtl" lang="he">`, לוגו ו-`{% block content %}`.<br>4. ‏בקובץ `index.html`: `{% extends 'layout.html' %}`.<br>5. ‏העתקת הלוגו ל-`static/img/logo.png`.<br>6. ‏הרצה: `flask --app app run --debug`. | הדף עם הלוגו עולה אצל שלושתכן | ✅ |  | [#2](https://github.com/ellabaru-cmd/fittau/issues/2) |
 | 0.3 | קובץ הגדרות | PyCharm · `config.py`, `.env`, `.env.example`, `.gitignore` | 1. ‏התקנה: `pip install python-dotenv mysql-connector-python`.<br>2. ‏ב-`.env`: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=fittau`, `SECRET_KEY`.<br>3. ‏ב-`config.py`: `load_dotenv()` וקריאה עם `os.getenv`, וגם הקבועים `TRAINING_MINUTES`, `WINDOW_DAYS` וכו׳.<br>4. ‏ב-`app.py`: `app.secret_key = config.SECRET_KEY`.<br>5. ‏להוסיף `.env` ל-`.gitignore` ולבדוק ב-`git status` שהוא לא מופיע.<br>6. ‏קובץ `.env.example` עם שמות המשתנים בלי ערכים. | אין סיסמה בקוד, וכל אחת מחזיקה `.env` מקומי משלה | ✅ |  | [#3](https://github.com/ellabaru-cmd/fittau/issues/3) |
 | 0.4 | `db.py` | PyCharm · `db.py`, `app.py` | 1. ‏לפי תרגול 6: `get_db()` יוצרת חיבור אם אין ב-`g`, עם `charset='utf8mb4'` ו-`autocommit=True`.<br>2. ‏הפונקציה `close_db(e=None)` סוגרת את `g.db`.<br>3. ‏הפונקציה `@contextmanager def db_cursor()` עם `cursor(dictionary=True)`, `yield` ו-`finally: cur.close()`.<br>4. ‏ב-`app.py`: `app.teardown_appcontext(close_db)`.<br>5. ‏route זמני `/health` שמריץ `SELECT 1`. | `/health` מחזיר OK, ואז מוחקים את ה-route | ✅ |  | [#4](https://github.com/ellabaru-cmd/fittau/issues/4) |
@@ -292,22 +292,10 @@ fittau/
 - **מרוץ על המקום האחרון.** שני מתאמנים שנרשמים באותה שנייה יכולים לעבור את בדיקת התפוסה יחד. הפתרון: טרנזקציה עם `SELECT ... FOR UPDATE` על שורת האימון, ואז ספירה והכנסה. זה לא נלמד בקורס, אבל זה עוד שורה אחת, וכדאי לציין אותו ב-README.
 - **שעון אחד.** כל הכללים שתלויים בזמן משתמשים ב-`clock.now()`. כך אפשר לבדוק "מה יקרה בעוד שבוע" בלי לחכות שבוע, ואין הבדלים בין המחשב שלכן לשרת שרץ ב-UTC.
 
-## חלוקת עבודה מוצעת
+## תלויות בין משימות
 
-החלוקה היא לפי תחומים. כל אחת אחראית על חלק שלם מהמערכת, כולל השירותים, ה-routes והתבניות, כך ששלוש אנשים לא עורכות את אותם קבצים במקביל. שלבי היסוד (0, A1–A2) והסיום (G, H, I) משותפים. זו הצעה בלבד, וכדאי להחליף ביניכן לפי מה שכל אחת רוצה ללמוד.
-
-| חברה | תחום | משימות | קבצים עיקריים |
-| --- | --- | --- | --- |
-| הילה | הרשמה, התחברות וממשק מתאמן | 0.1, 0.5, B1–B5, C1–C7 | `auth.py`, `trainee.py`, `services/users.py`, `subscriptions.py`, `registrations.py`, `templates/auth`, `templates/trainee` |
-| אלה | ממשק מנהל ועיצוב | 0.2, D1–D9, F1–F4 | `manager.py`, `services/trainers.py`, `schedule.py`, `templates/manager`, `static/css` |
-| אבישג | נתונים, דוחות ותיעוד | 0.3, 0.4, A3–A8, E1–E5, G3, H2 | `config.py`, `db.py`, `seed/`, `sql/`, `services/reports.py`, `README.md` |
-| שלושתכן | יסודות, בדיקות והגשה | 0.6, A1–A2, G1–G2, H1, H3–H4, I1–I3 | `tests/checklist.md`, מסמך ההגשה |
-
-**נקודות ממשק שכדאי לסגור מוקדם:**
-
-- `services/schedule.py` משמש גם את הילה (C4) וגם את אלה (D5–D7). אלה כותבת אותו, והילה רק קוראת ממנו.
-- `register()` של הילה (C5) משמש גם את ה-seed של אבישג (A7), ולכן A7 מחכה ל-C5.
-- מחלקות ה-CSS של אלה (F1) צריכות להיות מוכנות עד סוף שבוע 1, כדי שכולן ישתמשו באותם שמות.
+- `services/schedule.py` משמש גם את C4 וגם את D5–D7, ולכן כותבים אותו פעם אחת ומשתמשים בו בשני המקומות.
+- מחלקות ה-CSS של F1 משמשות את כל הדפים. כדאי להכין אותן מוקדם, כדי שכל הדפים ישתמשו באותם שמות.
 
 **כללי עבודה משותפים**
 
