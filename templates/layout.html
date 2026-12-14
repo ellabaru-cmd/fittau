@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FITTAU{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="FITTAU" class="logo">
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>FITTAU · מכון הכושר של אוניברסיטת תל אביב</footer>
+</body>
+</html>
