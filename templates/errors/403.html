@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block title %}אין הרשאה · FITTAU{% endblock %}
+{% block content %}
+<h1>אין לך הרשאה לדף הזה</h1>
+<p>הדף מיועד לסוג משתמש אחר.</p>
+{% if current_user %}
+    <p><a href="{{ current_user.home_url() }}" class="btn">חזרה לדף הבית שלי</a></p>
+{% else %}
+    <p><a href="{{ url_for('auth.login') }}" class="btn">להתחברות</a></p>
+{% endif %}
+{% endblock %}

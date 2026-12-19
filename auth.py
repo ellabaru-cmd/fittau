@@ -6,7 +6,7 @@
 import re
 from functools import wraps
 
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import clock
@@ -33,26 +33,44 @@ def get_current_user():
     return g.current_user
 
 
-def trainee_required(view):
-    """דקורטור לדפי מתאמן: רק מתאמן מחובר נכנס.
+# ---------------------------------------------------------------------
+# B4: הגנה על דפים
+# ---------------------------------------------------------------------
+def login_required(role):
+    """דקורטור עם פרמטר: רק משתמש מחובר בתפקיד role נכנס לדף.
 
-    TODO B4: להפנות להתחברות או להחזיר 403. כרגע לא חוסם כלום.
+    - לא מחובר בכלל: הפניה להתחברות.
+    - מחובר בתפקיד אחר (למשל מתאמן בדף מנהל): שגיאה 403.
     """
-    @wraps(view)
-    def wrapper(*args, **kwargs):
-        return view(*args, **kwargs)
-    return wrapper
+    def decorator(view):
+        @wraps(view)  # שומר את שם הפונקציה המקורית, ש-url_for צריך
+        def wrapper(*args, **kwargs):
+            user = get_current_user()
+            if user is None:
+                flash('יש להתחבר כדי להיכנס לדף הזה.', 'error')
+                return redirect(url_for('auth.login'))
+            if user.role != role:
+                abort(403)
+            return view(*args, **kwargs)
+        return wrapper
+    return decorator
 
 
-def manager_required(view):
-    """דקורטור לדפי מנהל: רק מנהל מחובר נכנס.
+# השמות שסוכמו בשלד המשותף. כל הקבצים משתמשים בהם.
+trainee_required = login_required('trainee')
+manager_required = login_required('manager')
 
-    TODO B4: להפנות להתחברות או להחזיר 403. כרגע לא חוסם כלום.
-    """
-    @wraps(view)
-    def wrapper(*args, **kwargs):
-        return view(*args, **kwargs)
-    return wrapper
+
+# דפי שגיאה לכל האתר. app_errorhandler של Blueprint חל על כל האפליקציה,
+# ולכן לא צריך לגעת ב-app.py.
+@bp.app_errorhandler(403)
+def forbidden(e):
+    return render_template('errors/403.html'), 403
+
+
+@bp.app_errorhandler(404)
+def not_found(e):
+    return render_template('errors/404.html'), 404
 
 
 # ---------------------------------------------------------------------
