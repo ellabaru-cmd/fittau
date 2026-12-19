@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+{% block title %}הרשמה · FITTAU{% endblock %}
+{% block content %}
+<h1>הרשמה למכון</h1>
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert {{ category }}">{{ message }}</div>
+{% endfor %}
+
+<form method="post" class="form">
+    <label>שם מלא
+        <input name="full_name" value="{{ form.full_name }}" required>
+    </label>
+    <label>תעודת זהות
+        <input name="id_number" value="{{ form.id_number }}" inputmode="numeric" maxlength="9" required>
+    </label>
+    <label>טלפון
+        <input name="phone" type="tel" value="{{ form.phone }}" required>
+    </label>
+    <label>תאריך לידה
+        <input name="birth_date" type="date" value="{{ form.birth_date }}" required>
+    </label>
+    <label>עיר
+        <input name="city" value="{{ form.city }}" required>
+    </label>
+    <label>רחוב
+        <input name="street" value="{{ form.street }}" required>
+    </label>
+    <label>מספר בית
+        <input name="house_number" value="{{ form.house_number }}" required>
+    </label>
+    <label>דוא״ל
+        <input name="email" type="email" value="{{ form.email }}" required>
+    </label>
+    <label>סיסמה (לפחות 6 תווים)
+        <input name="password" type="password" minlength="6" required>
+    </label>
+    <button type="submit" class="btn">הרשמה</button>
+</form>
+
+<p>כבר רשומים? <a href="{{ url_for('auth.login') }}">להתחברות</a></p>
+{% endblock %}

@@ -65,6 +65,11 @@ class User(ABC):
     def valid_email(s):
         return bool(EMAIL_RE.fullmatch(s or ''))
 
+    @staticmethod
+    def email_taken(email):
+        """An email may belong to one user only, in either table."""
+        return bool(Trainee.find_by_email(email) or Manager.find_by_email(email))
+
 
 class Trainee(User):
     TABLE = 'trainee'
@@ -88,6 +93,19 @@ class Trainee(User):
 
     def home_url(self):
         return url_for('trainee.home')
+
+    @classmethod
+    def create(cls, data, password_hash, registration_date):
+        """New trainee from the registration form: not approved, health form not signed."""
+        with db_cursor() as cur:
+            cur.execute(
+                'INSERT INTO trainee (id_number, full_name, phone, birth_date, email, password_hash, '
+                'city, street, house_number, registration_date, '
+                'health_declaration_signed, is_approved) '
+                'VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, FALSE)',
+                (data['id_number'], data['full_name'], data['phone'], data['birth_date'],
+                 data['email'], password_hash, data['city'], data['street'],
+                 data['house_number'], registration_date))
 
 
 class Manager(User):
