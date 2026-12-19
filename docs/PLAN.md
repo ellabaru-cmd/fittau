@@ -203,7 +203,7 @@ fittau/
 
 | מזהה | משימה | איפה | צעדים מעשיים | גמור כאשר | בוצע | הערות | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| D1 | דף בית מנהל | `manager.py`, `templates/manager/home.html` | 1. ‏מונים: מתאמנים שמחכים לאישור, אימונים היום, מאמנים פעילים.<br>2. ‏קישורים לכל אזורי הניהול. | המספרים תואמים ל-`COUNT(*)` ב-Workbench | ⬜ |  | [#27](https://github.com/ellabaru-cmd/fittau/issues/27) |
+| D1 | דף בית מנהל | `manager.py`, `templates/manager/home.html` | 1. ‏מונים: מתאמנים שמחכים לאישור, אימונים היום, מאמנים פעילים.<br>2. ‏קישורים לכל אזורי הניהול. | המספרים תואמים ל-`COUNT(*)` ב-Workbench | ✅ |  | [#27](https://github.com/ellabaru-cmd/fittau/issues/27) |
 | D2 | אישור מתאמנים | `services/users.py`, `templates/manager/pending.html` | 1. ‏רשימה של `WHERE is_approved=0`.<br>2. ‏כפתור אישור בטופס POST שמריץ `UPDATE ... SET is_approved=1`.<br>3. ‏אפשר גם דחייה, לפי החלטה בהנחות. | מתאמן שאושר מצליח להתחבר | ⬜ |  | [#28](https://github.com/ellabaru-cmd/fittau/issues/28) |
 | D3 | ניהול מאמנים | `services/trainers.py`, `templates/manager/trainers.html`, `trainer_form.html` | 1. ‏רשימה עם סינון פעילים והוסרו.<br>2. ‏הוספה ועריכה בטופס אחד: GET ריק, או מלא כשיש `trainer_id`.<br>3. ‏הסרה: `UPDATE trainer SET removal_date=%s`, אסורה אם המאמן משובץ לאימון עתידי. | מאמן שהוסר לא מופיע ברשימות השיבוץ | ⬜ |  | [#29](https://github.com/ellabaru-cmd/fittau/issues/29) |
 | D4 | הסמכות | `services/trainers.py`, `templates/manager/trainer_certs.html` | 1. ‏רשימת סוגים מיוחדים עם תיבות סימון לפי ההסמכות הקיימות.<br>2. ‏הוספה עם INSERT.<br>3. ‏הסרה: בדיקת `EXISTS` לאימון עתידי מאותו סוג עם אותו מאמן. אם יש, שגיאה עם שם האימון. | אי אפשר להסיר הסמכה שבשימוש עתידי | ⬜ |  | [#30](https://github.com/ellabaru-cmd/fittau/issues/30) |
