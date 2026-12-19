@@ -6,13 +6,16 @@
 import re
 from functools import wraps
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
-from werkzeug.security import generate_password_hash
+from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import clock
-from services.users import Trainee, User
+from services.users import Manager, Trainee, User
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+# מה ששמור ב-session['role'] -> איזו מחלקה טוענת את המשתמש
+ROLE_CLASSES = {'trainee': Trainee, 'manager': Manager}
 
 REGISTER_FIELDS = ['id_number', 'full_name', 'phone', 'birth_date', 'email',
                    'password', 'city', 'street', 'house_number']
@@ -21,9 +24,13 @@ REGISTER_FIELDS = ['id_number', 'full_name', 'phone', 'birth_date', 'email',
 def get_current_user():
     """מחזירה את המשתמש המחובר (Trainee או Manager), או None אם אין.
 
-    TODO B3/B5: לקרוא את המשתמש מה-session. כרגע תמיד None.
+    הפרטים נשמרים ב-session בהתחברות (B3). כדי לא לפנות ל-DB כמה פעמים
+    באותה בקשה, המשתמש נשמר ב-g עד סוף הבקשה.
     """
-    return None
+    if 'current_user' not in g:
+        cls = ROLE_CLASSES.get(session.get('role'))
+        g.current_user = cls.find_by_id(session.get('user_id')) if cls else None
+    return g.current_user
 
 
 def trainee_required(view):
@@ -100,7 +107,43 @@ def register():
     return redirect(url_for('auth.login'))
 
 
-@bp.route('/login')
+# ---------------------------------------------------------------------
+# B3: התחברות והתנתקות
+# ---------------------------------------------------------------------
+@bp.route('/login', methods=['GET', 'POST'])
 def login():
-    """TODO B3: טופס התחברות. כרגע רק מציג את ההודעות, כדי שההפניה מההרשמה תעבוד."""
-    return render_template('auth/login.html')
+    """מנהל או מתאמן נכנסים עם דוא״ל וסיסמה."""
+    user = get_current_user()
+    if user:  # כבר מחובר: ישר לדף הבית שלו
+        return redirect(user.home_url())
+
+    if request.method == 'GET':
+        return render_template('auth/login.html', email='')
+
+    email = request.form.get('email', '').strip().lower()
+    password = request.form.get('password', '')
+
+    # מחפשים קודם בטבלת המנהלים ואחר כך בטבלת המתאמנים
+    user = Manager.find_by_email(email) or Trainee.find_by_email(email)
+
+    # הודעה אחת לשני המקרים, כדי לא לגלות אם הדוא״ל קיים במערכת
+    if user is None or not check_password_hash(user.password_hash, password):
+        flash('דוא״ל או סיסמה שגויים.', 'error')
+        return render_template('auth/login.html', email=email)
+
+    if user.role == 'trainee' and not user.is_approved:
+        flash('ההרשמה שלך עדיין ממתינה לאישור של מנהל.', 'error')
+        return render_template('auth/login.html', email=email)
+
+    session.clear()  # מתחילים session נקי לכל התחברות
+    session['user_id'] = user.id
+    session['role'] = user.role
+    flash(f'שלום {user.full_name}!', 'success')
+    return redirect(user.home_url())
+
+
+@bp.route('/logout')
+def logout():
+    session.clear()
+    flash('התנתקת מהמערכת.', 'success')
+    return redirect(url_for('auth.login'))
