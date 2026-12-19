@@ -219,11 +219,11 @@ fittau/
 
 | מזהה | משימה | איפה | צעדים מעשיים | גמור כאשר | בוצע | הערות | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | שכבת דוחות | `services/reports.py` | 1. ‏מחלקה `Report` עם `title`, `columns`, `sql` ו-`run(now)`.<br>2. ‏מחלקה לכל דוח (או מילון), שה-SQL שלה מועתק מ-Group\_06\_PartA.<br>3. ‏רישום מרכזי `REPORTS = {...}`, כמו Façade. | `Report.run()` מחזיר שורות ב-Python Console | ⬜ |  | [#36](https://github.com/ellabaru-cmd/fittau/issues/36) |
-| E2 | העברת 5 השאילתות | `services/reports.py`, `sql/reports.sql` | 1. ‏כל `@now` הופך ל-`%s`, ובשאילתה עם כמה הופעות מעבירים tuple מתאים.<br>2. ‏מריצים קודם ב-Workbench עם `SET @now`, ואחר כך מהקוד, ומשווים תוצאות. | אותן תוצאות בשתי הסביבות | ⬜ |  | [#37](https://github.com/ellabaru-cmd/fittau/issues/37) |
-| E3 | דף דוחות | `manager.py`, `templates/manager/reports.html`, `report.html` | 1. ‏כתובת `/manager/reports` עם רשימת דוחות.<br>2. ‏כתובת `/manager/reports/<key>` מציגה טבלה גנרית: `{% for col in columns %}`.<br>3. ‏הסבר קצר מעל כל דוח: מה הוא מודד ולמה זה עוזר למנהל. | 5 הדוחות נפתחים בלי שגיאות | ⬜ |  | [#38](https://github.com/ellabaru-cmd/fittau/issues/38) |
-| E4 | פרמטרים לדוחות | `report.html` | 1. ‏לדוחות שתלויים בתקופה, טופס GET עם `from` ו-`to`.<br>2. ‏ברירת מחדל: החודש האחרון. | שינוי התאריכים משנה את התוצאה | ⬜ |  | [#39](https://github.com/ellabaru-cmd/fittau/issues/39) |
-| E5 | תצוגה נקייה | `report.html`, `static/css/style.css` | 1. ‏מספרים מעוצבים עם `{{ '%.1f' % x }}` או `format`.<br>2. ‏מצב ריק: "אין נתונים בתקופה".<br>3. ‏ייצוא CSV אופציונלי, עם מודול `csv` ו-`Response`. | הטבלה קריאה ונראית טוב גם במובייל | ⬜ |  | [#40](https://github.com/ellabaru-cmd/fittau/issues/40) |
+| E1 | שכבת דוחות | `services/reports.py` | 1. ‏מחלקה `Report` עם `title`, `columns`, `sql` ו-`run(now)`.<br>2. ‏מחלקה לכל דוח (או מילון), שה-SQL שלה מועתק מ-Group\_06\_PartA.<br>3. ‏רישום מרכזי `REPORTS = {...}`, כמו Façade. | `Report.run()` מחזיר שורות ב-Python Console | ✅ |  | [#36](https://github.com/ellabaru-cmd/fittau/issues/36) |
+| E2 | העברת 5 השאילתות | `services/reports.py`, `sql/reports.sql` | 1. ‏כל `@now` הופך ל-`%s`, ובשאילתה עם כמה הופעות מעבירים tuple מתאים.<br>2. ‏מריצים קודם ב-Workbench עם `SET @now`, ואחר כך מהקוד, ומשווים תוצאות. | אותן תוצאות בשתי הסביבות | ✅ |  | [#37](https://github.com/ellabaru-cmd/fittau/issues/37) |
+| E3 | דף דוחות | `manager.py`, `templates/manager/reports.html`, `report.html` | 1. ‏כתובת `/manager/reports` עם רשימת דוחות.<br>2. ‏כתובת `/manager/reports/<key>` מציגה טבלה גנרית: `{% for col in columns %}`.<br>3. ‏הסבר קצר מעל כל דוח: מה הוא מודד ולמה זה עוזר למנהל. | 5 הדוחות נפתחים בלי שגיאות | ✅ |  | [#38](https://github.com/ellabaru-cmd/fittau/issues/38) |
+| E4 | פרמטרים לדוחות | `report.html` | 1. ‏לדוחות שתלויים בתקופה, טופס GET עם `from` ו-`to`.<br>2. ‏ברירת מחדל: החודש האחרון. | שינוי התאריכים משנה את התוצאה | ✅ |  | [#39](https://github.com/ellabaru-cmd/fittau/issues/39) |
+| E5 | תצוגה נקייה | `report.html`, `static/css/style.css` | 1. ‏מספרים מעוצבים עם `{{ '%.1f' % x }}` או `format`.<br>2. ‏מצב ריק: "אין נתונים בתקופה".<br>3. ‏ייצוא CSV אופציונלי, עם מודול `csv` ו-`Response`. | הטבלה קריאה ונראית טוב גם במובייל | ✅ |  | [#40](https://github.com/ellabaru-cmd/fittau/issues/40) |
 
 ### שלב F: עיצוב וחוויית משתמש
 
