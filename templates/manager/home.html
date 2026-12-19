@@ -26,11 +26,10 @@
         <p>תפוסה, הכנסות, פעילות מאמנים ועוד.</p>
         <a class="btn btn-primary" href="{{ url_for('reports.index') }}">לדוחות</a>
     </div>
-    {# TODO D3: להחליף ב-url_for('manager.trainers') כשהדף יהיה מוכן #}
     <div class="card">
         <h3>מאמנים</h3>
         <p>הוספה, עדכון והסרה של מאמנים, והסמכות.</p>
-        <span class="badge">בקרוב</span>
+        <a class="btn btn-primary" href="{{ url_for('manager.trainers') }}">למאמנים</a>
     </div>
     {# TODO D5: להחליף ב-url_for('manager.types') כשהדף יהיה מוכן #}
     <div class="card">

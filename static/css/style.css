@@ -235,3 +235,11 @@ a { color: var(--primary); }
     line-height: 1.2;
 }
 .stat-label { color: var(--muted); }
+
+/* ===== ניהול מאמנים (משימה D3) ===== */
+
+/* 16. טופס קטן בתוך שורה של טבלה (למשל כפתור "הסרה"), בלי הכרטיס של .form */
+.inline-form { display: inline; margin: 0; }
+
+/* 17. שורת כפתורי הסינון מעל טבלה */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

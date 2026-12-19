@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+{% block title %}{% if trainer %}עריכת מאמן{% else %}הוספת מאמן{% endif %} – FITTAU{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('manager.trainers') }}">חזרה לרשימת המאמנים</a></p>
+<h1>{% if trainer %}עריכת {{ trainer.full_name }}{% else %}הוספת מאמן{% endif %}</h1>
+
+<form method="post" class="form">
+    <label>תעודת זהות
+        {% if trainer %}
+            {# בעריכה תעודת הזהות לא משתנה, כי היא המפתח של המאמן #}
+            <input value="{{ form.id_number }}" disabled>
+        {% else %}
+            <input name="id_number" value="{{ form.id_number }}" inputmode="numeric" maxlength="9" required>
+        {% endif %}
+    </label>
+    <label>שם מלא
+        <input name="full_name" value="{{ form.full_name }}" required>
+    </label>
+    <label>טלפון
+        <input name="phone" type="tel" value="{{ form.phone }}" required>
+    </label>
+    <label>תאריך לידה
+        <input name="birth_date" type="date" value="{{ form.birth_date }}" required>
+    </label>
+    <button type="submit" class="btn btn-primary">{% if trainer %}שמירה{% else %}הוספה{% endif %}</button>
+</form>
+{% endblock %}
