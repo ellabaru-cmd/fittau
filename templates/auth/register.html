@@ -3,10 +3,6 @@
 {% block content %}
 <h1>הרשמה למכון</h1>
 
-{% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="alert {{ category }}">{{ message }}</div>
-{% endfor %}
-
 <form method="post" class="form">
     <label>שם מלא
         <input name="full_name" value="{{ form.full_name }}" required>
