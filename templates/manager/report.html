@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% block title %}{{ report.title }} – FITTAU{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('reports.index') }}">חזרה לכל הדוחות</a></p>
+<h1>{{ report.title }}</h1>
+<p>{{ report.description }}</p>
+
+<form class="form" method="get" action="{{ url_for('reports.show', key=key) }}">
+    <label for="as_of">נכון לתאריך</label>
+    <input type="date" id="as_of" name="as_of" value="{{ as_of.strftime('%Y-%m-%d') }}">
+    <button type="submit" class="btn">הצגה</button>
+</form>
+<p>הנתונים נכונים ל-{{ as_of.strftime('%d.%m.%Y %H:%M') }}.</p>
+
+{% if rows %}
+<table class="table">
+    <thead>
+        <tr>
+            {% for header in headers %}<th>{{ header }}</th>{% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert">אין נתונים לתאריך הזה.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}
+{% block title %}דוחות ניהוליים – FITTAU{% endblock %}
+{% block content %}
+<h1>דוחות ניהוליים</h1>
+<p>בחרי דוח כדי לראות את הנתונים. בכל דוח אפשר לבחור תאריך, והנתונים מחושבים נכון לאותו יום.</p>
+
+{% for key, report in reports.items() %}
+<div class="card">
+    <h2>{{ report.title }}</h2>
+    <p>{{ report.description }}</p>
+    <a class="btn" href="{{ url_for('reports.show', key=key) }}">לצפייה בדוח</a>
+</div>
+{% endfor %}
+{% endblock %}
