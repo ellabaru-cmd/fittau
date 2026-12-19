@@ -1,4 +1,115 @@
-body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
-header, footer { background: #ffffff; padding: 12px 24px; }
-main { padding: 24px; }
+/* ===== FITTAU – מערכת עיצוב (משימה F1) ===== */
+
+/* 1. משתני צבע: משנים כאן, וזה משתנה בכל האתר */
+:root {
+    --primary: #5b1f7a;        /* הסגול של הלוגו */
+    --primary-dark: #42155a;   /* סגול כהה, למעבר עכבר */
+    --primary-light: #f1e8f6;  /* סגול בהיר מאוד, לרקעים */
+    --bg: #f7f5f9;             /* רקע הדף */
+    --surface: #ffffff;        /* רקע של כרטיסים וטבלאות */
+    --text: #222222;           /* צבע הטקסט */
+    --muted: #6b6b6b;          /* טקסט משני */
+    --border: #dddddd;         /* קווי מסגרת */
+    --success: #1e7e34;        /* הצלחה (ירוק) */
+    --success-bg: #e6f4ea;
+    --error: #b00020;          /* שגיאה (אדום) */
+    --error-bg: #fdecee;
+    --radius: 8px;             /* פינות מעוגלות */
+}
+
+/* 2. בסיס הדף, עם הגופן העברי Heebo */
+body {
+    font-family: 'Heebo', Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+header, footer { background: var(--surface); padding: 12px 24px; }
+footer { color: var(--muted); border-top: 1px solid var(--border); }
+main { padding: 24px; max-width: 1100px; margin: 0 auto; }
 .logo { height: 60px; }
+h1, h2, h3 { color: var(--primary); }
+a { color: var(--primary); }
+
+/* 3. כרטיס: קופסה לבנה עם צל קל */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* 4. כפתורים */
+.btn {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { background: var(--primary-light); }
+.btn-primary { background: var(--primary); color: #ffffff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-danger { border-color: var(--error); color: var(--error); }
+.btn-danger:hover { background: var(--error-bg); }
+
+/* 5. טפסים */
+.form label { display: block; margin: 12px 0 4px; font-weight: 500; }
+.form input,
+.form select,
+.form textarea {
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+}
+.form .btn { margin-top: 12px; }
+
+/* 6. טבלאות */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    margin-bottom: 16px;
+}
+.table th,
+.table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+.table th { background: var(--primary-light); color: var(--primary-dark); }
+.table tbody tr:hover { background: #faf7fc; }
+
+/* 7. תגית קטנה, למשל "בתוקף" או "פג תוקף" */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.85em;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-error { background: var(--error-bg); color: var(--error); }
+
+/* 8. הודעות למשתמש */
+.alert {
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+.alert-success { background: var(--success-bg); color: var(--success); }
+.alert-error { background: var(--error-bg); color: var(--error); }
