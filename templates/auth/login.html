@@ -7,7 +7,15 @@
     <div class="alert {{ category }}">{{ message }}</div>
 {% endfor %}
 
-{# TODO B3: טופס התחברות #}
-<p>טופס ההתחברות יתווסף במשימה B3.</p>
+<form method="post" class="form">
+    <label>דוא״ל
+        <input name="email" type="email" value="{{ email }}" required autofocus>
+    </label>
+    <label>סיסמה
+        <input name="password" type="password" required>
+    </label>
+    <button type="submit" class="btn">התחברות</button>
+</form>
+
 <p>עוד לא רשומים? <a href="{{ url_for('auth.register') }}">להרשמה</a></p>
 {% endblock %}
