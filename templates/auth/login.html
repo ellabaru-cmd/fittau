@@ -3,10 +3,6 @@
 {% block content %}
 <h1>התחברות</h1>
 
-{% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="alert {{ category }}">{{ message }}</div>
-{% endfor %}
-
 <form method="post" class="form">
     <label>דוא״ל
         <input name="email" type="email" value="{{ email }}" required autofocus>
