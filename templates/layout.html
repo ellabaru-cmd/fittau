@@ -22,8 +22,7 @@
                     <a href="{{ url_for('trainee.home') }}">האזור שלי</a>
                 {% endif %}
                 <span class="nav-user">שלום, {{ current_user.full_name }}</span>
-                {# TODO: להחליף ל-url_for('auth.logout') כשהילה תוסיף את הדף #}
-                <a href="/auth/logout" class="btn">התנתקות</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn">התנתקות</a>
             {% else %}
                 <a href="{{ url_for('index') }}">דף הבית</a>
                 <a href="{{ url_for('auth.login') }}" class="btn">התחברות</a>
