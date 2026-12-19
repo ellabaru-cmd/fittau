@@ -31,11 +31,10 @@
         <p>הוספה, עדכון והסרה של מאמנים, והסמכות.</p>
         <a class="btn btn-primary" href="{{ url_for('manager.trainers') }}">למאמנים</a>
     </div>
-    {# TODO D5: להחליף ב-url_for('manager.types') כשהדף יהיה מוכן #}
     <div class="card">
         <h3>סוגי אימונים מיוחדים</h3>
         <p>דרגת קושי, מספר משתתפים מקסימלי ומחיר.</p>
-        <span class="badge">בקרוב</span>
+        <a class="btn btn-primary" href="{{ url_for('manager.types') }}">לסוגי האימונים</a>
     </div>
     {# TODO D2: אישור מתאמנים, כשהמשימה תחולק #}
     <div class="card">

@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 import clock
 from auth import manager_required
 from db import db_cursor
+from services.schedule import SpecialType
 from services.trainers import Trainer
 
 bp = Blueprint('manager', __name__, url_prefix='/manager')
@@ -159,3 +160,43 @@ def trainer_certs(trainer_id):
     return render_template('manager/trainer_certs.html', trainer=trainer,
                            types=Trainer.all_special_types(),
                            certified=trainer.certifications())
+
+
+# ---------------------------------------------------------------------
+# D5: סוגי אימונים מיוחדים
+# ---------------------------------------------------------------------
+@bp.route('/types', methods=['GET', 'POST'])
+@bp.route('/types/<type_name>/edit', methods=['GET', 'POST'])
+@manager_required
+def types(type_name=None):
+    """טבלת הסוגים, וטופס אחד מתחתיה: הוספה, או עריכה כשיש type_name."""
+    editing = None
+    if type_name:
+        editing = SpecialType.find(type_name)
+        if editing is None:
+            abort(404)
+
+    if request.method == 'GET':
+        if editing:
+            form = {'type_name': editing.name, 'difficulty': editing.difficulty,
+                    'max_participants': editing.max_participants,
+                    'registration_price': editing.price}
+        else:
+            form = {}
+        return render_template('manager/types.html', types=SpecialType.all(),
+                               form=form, editing=editing)
+
+    errors, values = SpecialType.validate(request.form, is_new=editing is None)
+    if errors:
+        for message in errors:
+            flash(message, 'error')
+        return render_template('manager/types.html', types=SpecialType.all(),
+                               form=request.form, editing=editing)
+
+    if editing:
+        editing.update(values)
+        flash(f'הסוג "{editing.name}" עודכן.', 'success')
+    else:
+        SpecialType.create(values)
+        flash(f'נוסף סוג אימון חדש: "{values["type_name"]}".', 'success')
+    return redirect(url_for('manager.types'))

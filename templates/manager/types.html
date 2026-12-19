@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% block title %}סוגי אימונים מיוחדים – FITTAU{% endblock %}
+{% block content %}
+<h1>סוגי אימונים מיוחדים</h1>
+
+{% if types %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>סוג</th>
+            <th>דרגת קושי</th>
+            <th>מקסימום משתתפים</th>
+            <th>מחיר הרשמה</th>
+            <th>פעולות</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in types %}
+        <tr>
+            <td>{{ t.name }}</td>
+            <td>{{ t.difficulty }} מתוך 5</td>
+            <td>{{ t.max_participants }}</td>
+            <td>₪{{ '%.2f' % t.price }}</td>
+            <td><a class="btn" href="{{ url_for('manager.types', type_name=t.name) }}">עריכה</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert">עוד אין סוגי אימונים מיוחדים.</div>
+{% endif %}
+
+<h2 id="type-form">{% if editing %}עריכת "{{ editing.name }}"{% else %}הוספת סוג חדש{% endif %}</h2>
+<form method="post" class="form"
+      action="{% if editing %}{{ url_for('manager.types', type_name=editing.name) }}{% else %}{{ url_for('manager.types') }}{% endif %}">
+    <label>שם הסוג
+        {% if editing %}
+            {# השם הוא המפתח של הסוג, ולכן לא משתנה בעריכה #}
+            <input value="{{ editing.name }}" disabled>
+        {% else %}
+            <input name="type_name" value="{{ form.type_name }}" maxlength="50" required>
+        {% endif %}
+    </label>
+    <label>דרגת קושי (1 עד 5)
+        <input name="difficulty" type="number" min="1" max="5" value="{{ form.difficulty }}" required>
+    </label>
+    <label>מקסימום משתתפים (1 עד 20)
+        <input name="max_participants" type="number" min="1" max="20" value="{{ form.max_participants }}" required>
+    </label>
+    <label>מחיר הרשמה (₪)
+        <input name="registration_price" type="number" min="0" step="0.01" value="{{ form.registration_price }}" required>
+    </label>
+    <button type="submit" class="btn btn-primary">{% if editing %}שמירה{% else %}הוספה{% endif %}</button>
+    {% if editing %}<a class="btn" href="{{ url_for('manager.types') }}">ביטול</a>{% endif %}
+</form>
+{% endblock %}
