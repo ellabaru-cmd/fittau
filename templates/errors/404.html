@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block title %}הדף לא נמצא · FITTAU{% endblock %}
+{% block content %}
+<h1>הדף לא נמצא</h1>
+<p>ייתכן שהכתובת שגויה או שהדף הוסר.</p>
+<p><a href="{{ current_user.home_url() if current_user else url_for('index') }}" class="btn">חזרה לדף הבית</a></p>
+{% endblock %}
