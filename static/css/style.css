@@ -113,3 +113,52 @@ a { color: var(--primary); }
 }
 .alert-success { background: var(--success-bg); color: var(--success); }
 .alert-error { background: var(--error-bg); color: var(--error); }
+
+
+/* ===== מבנה הדף (משימה F2) ===== */
+
+/* 9. כותרת עליונה: לוגו מצד אחד ותפריט מהצד השני */
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* 10. התפריט */
+.nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.nav a:not(.btn) {
+    text-decoration: none;
+    font-weight: 500;
+}
+.nav a:not(.btn):hover { text-decoration: underline; }
+.nav-user { color: var(--muted); }
+
+/* 11. טופס מסודר: כל שדה בשורה משלו, התווית מעל התיבה, בתוך כרטיס לבן */
+.form {
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+}
+.form label input,
+.form label select,
+.form label textarea {
+    display: block;
+    margin-top: 4px;
+    font-weight: 400;
+}
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+    outline: 2px solid var(--primary-light);
+    border-color: var(--primary);
+}

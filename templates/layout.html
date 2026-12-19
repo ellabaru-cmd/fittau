@@ -8,12 +8,40 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header>
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="FITTAU" class="logo">
+    <header class="site-header">
+        <a href="{{ url_for('index') }}">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="FITTAU" class="logo">
+        </a>
+
+        <nav class="nav">
+            {% if current_user %}
+                {% if current_user.role == 'manager' %}
+                    <a href="{{ url_for('manager.home') }}">דף הבית של המנהל</a>
+                    <a href="{{ url_for('reports.index') }}">דוחות</a>
+                {% else %}
+                    <a href="{{ url_for('trainee.home') }}">האזור שלי</a>
+                {% endif %}
+                <span class="nav-user">שלום, {{ current_user.full_name }}</span>
+                {# TODO: להחליף ל-url_for('auth.logout') כשהילה תוסיף את הדף #}
+                <a href="/auth/logout" class="btn">התנתקות</a>
+            {% else %}
+                <a href="{{ url_for('index') }}">דף הבית</a>
+                <a href="{{ url_for('auth.login') }}" class="btn">התחברות</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">הרשמה</a>
+            {% endif %}
+        </nav>
     </header>
+
     <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
         {% block content %}{% endblock %}
     </main>
+
     <footer>FITTAU · מכון הכושר של אוניברסיטת תל אביב</footer>
 </body>
 </html>
