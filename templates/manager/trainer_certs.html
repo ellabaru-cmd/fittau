@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}
+{% block title %}הסמכות – FITTAU{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('manager.trainers') }}">חזרה לרשימת המאמנים</a></p>
+<h1>הסמכות של {{ trainer.full_name }}</h1>
+<p>סמני את סוגי האימונים המיוחדים שמותר לשבץ אליהם את {{ trainer.full_name }}.
+   אי אפשר להוריד הסמכה לסוג שיש בו אימון עתידי בשיבוץ הזה.</p>
+
+<form method="post" class="form">
+    {% for type_name in types %}
+    <label class="checkbox">
+        <input type="checkbox" name="types" value="{{ type_name }}"
+               {% if type_name in certified %}checked{% endif %}>
+        {{ type_name }}
+    </label>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">שמירה</button>
+</form>
+{% endblock %}

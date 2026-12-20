@@ -133,3 +133,29 @@ def remove_trainer(trainer_id):
     else:
         flash(f'ההסרה בוצעה: {trainer.full_name} כבר לא ברשימת המאמנים הפעילים.', 'success')
     return redirect(url_for('manager.trainers'))
+
+
+
+# ---------------------------------------------------------------------
+# D4: הסמכות של מאמנים
+# ---------------------------------------------------------------------
+@bp.route('/trainers/<trainer_id>/certifications', methods=['GET', 'POST'])
+@manager_required
+def trainer_certs(trainer_id):
+    """תיבת סימון לכל סוג אימון מיוחד. שמירה מוסיפה ומסירה הסמכות."""
+    trainer = Trainer.find_by_id(trainer_id)
+    if trainer is None:
+        abort(404)
+
+    if request.method == 'POST':
+        # getlist מחזירה את כל התיבות שסומנו, כי לכולן אותו name
+        errors = trainer.update_certifications(request.form.getlist('types'))
+        for message in errors:
+            flash(message, 'error')
+        if not errors:
+            flash(f'ההסמכות של {trainer.full_name} עודכנו.', 'success')
+        return redirect(url_for('manager.trainer_certs', trainer_id=trainer.id))
+
+    return render_template('manager/trainer_certs.html', trainer=trainer,
+                           types=Trainer.all_special_types(),
+                           certified=trainer.certifications())

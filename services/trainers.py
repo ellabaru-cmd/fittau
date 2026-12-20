@@ -105,3 +105,57 @@ class Trainer:
             cur.execute('UPDATE trainer SET removal_date = %s WHERE id_number = %s',
                         (clock.today(), self._id))
         return []
+
+    # ----- הסמכות (D4) -----
+
+    @staticmethod
+    def all_special_types():
+        """כל סוגי האימונים המיוחדים, לפי שם. משמש לתיבות הסימון בדף ההסמכות."""
+        with db_cursor() as cur:
+            cur.execute('SELECT type_name FROM special_training_type ORDER BY type_name')
+            return [row['type_name'] for row in cur.fetchall()]
+
+    def certifications(self):
+        """שמות הסוגים המיוחדים שהמאמן מוסמך להם, כ-set."""
+        with db_cursor() as cur:
+            cur.execute('SELECT type_name FROM trainer_certification WHERE trainer_id = %s',
+                        (self._id,))
+            return {row['type_name'] for row in cur.fetchall()}
+
+    def _future_trainings_of_type(self, type_name):
+        """האימונים העתידיים מסוג מסוים שהמאמן משובץ אליהם."""
+        with db_cursor() as cur:
+            cur.execute(
+                'SELECT t.training_date, s.start_time '
+                'FROM training t JOIN fixed_slot s ON s.slot_id = t.slot_id '
+                'WHERE t.trainer_id = %s AND t.special_type_name = %s '
+                'AND TIMESTAMP(t.training_date, s.start_time) > %s '
+                'ORDER BY t.training_date, s.start_time',
+                (self._id, type_name, clock.now()))
+            return cur.fetchall()
+
+    def update_certifications(self, wanted):
+        """מעדכנת את ההסמכות לפי רשימת הסוגים שסומנו בטופס.
+
+        מוסיפה כל סוג חדש, ומסירה כל סוג שהוריד את הסימון, חוץ מסוג שהמאמן
+        משובץ אליו באימון עתידי. מחזירה רשימת שגיאות לסוגים שלא הוסרו.
+        """
+        current = self.certifications()
+        wanted = set(wanted) & set(self.all_special_types())  # רק סוגים שקיימים באמת
+        errors = []
+        with db_cursor() as cur:
+            for type_name in wanted - current:
+                cur.execute('INSERT INTO trainer_certification (trainer_id, type_name) '
+                            'VALUES (%s, %s)', (self._id, type_name))
+            for type_name in current - wanted:
+                blocking = self._future_trainings_of_type(type_name)
+                if blocking:
+                    dates = ', '.join(f'{t["training_date"].strftime("%d.%m")} בשעה '
+                                      f'{str(t["start_time"])[:-3]}' for t in blocking[:3])
+                    more = f' ועוד {len(blocking) - 3}' if len(blocking) > 3 else ''
+                    errors.append(f'ההסמכה ל"{type_name}" לא הוסרה: יש אימוני '
+                                  f'"{type_name}" עתידיים בשיבוץ הזה: {dates}{more}.')
+                    continue
+                cur.execute('DELETE FROM trainer_certification '
+                            'WHERE trainer_id = %s AND type_name = %s', (self._id, type_name))
+        return errors

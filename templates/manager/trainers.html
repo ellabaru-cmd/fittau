@@ -44,6 +44,7 @@
             <td>
                 <a class="btn" href="{{ url_for('manager.trainer_form', trainer_id=trainer.id) }}">עריכה</a>
                 {% if trainer.is_active %}
+                <a class="btn" href="{{ url_for('manager.trainer_certs', trainer_id=trainer.id) }}">הסמכות</a>
                 <form method="post" action="{{ url_for('manager.remove_trainer', trainer_id=trainer.id) }}"
                       class="inline-form">
                     <button type="submit" class="btn btn-danger">הסרה</button>

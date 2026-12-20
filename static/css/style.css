@@ -243,3 +243,20 @@ a { color: var(--primary); }
 
 /* 17. שורת כפתורי הסינון מעל טבלה */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ===== הסמכות (משימה D4) ===== */
+
+/* 18. תיבת סימון: התיבה והטקסט באותה שורה (בשונה משדות טקסט רגילים) */
+.form label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    margin: 8px 0;
+}
+.form label.checkbox input {
+    display: inline;
+    width: auto;
+    margin: 0;
+    accent-color: var(--primary);
+}
