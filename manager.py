@@ -1,13 +1,19 @@
 """דפי המנהל (שלב D)."""
-from flask import Blueprint, render_template
+import re
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import clock
 from auth import manager_required
 from db import db_cursor
+from services.trainers import Trainer
 
 bp = Blueprint('manager', __name__, url_prefix='/manager')
 
 
+# ---------------------------------------------------------------------
+# D1: דף הבית של המנהל
+# ---------------------------------------------------------------------
 def _dashboard_counts():
     """המונים של דף הבית של המנהל, נכון להיום."""
     today = clock.today()
@@ -39,3 +45,91 @@ def home():
     return render_template('manager/home.html',
                            counts=_dashboard_counts(),
                            today=clock.today())
+
+
+# ---------------------------------------------------------------------
+# D3: ניהול מאמנים
+# ---------------------------------------------------------------------
+TRAINER_FIELDS = ('id_number', 'full_name', 'phone', 'birth_date')
+
+
+def _trainer_errors(form, is_new):
+    """בודקת את טופס המאמן ומחזירה רשימת הודעות שגיאה. רשימה ריקה = הכל תקין."""
+    if any(not form.get(field) for field in TRAINER_FIELDS):
+        return ['יש למלא את כל השדות.']
+
+    errors = []
+    if not re.fullmatch(r'\d{9}', form['id_number']):
+        errors.append('תעודת זהות צריכה לכלול 9 ספרות.')
+    if not re.fullmatch(r'0\d{8,9}', form['phone'].replace('-', '')):
+        errors.append('מספר הטלפון אינו תקין.')
+    # תאריך מ-input מסוג date מגיע כמחרוזת YYYY-MM-DD, ולכן אפשר להשוות כמחרוזות
+    if form['birth_date'] >= clock.today().isoformat():
+        errors.append('תאריך הלידה אינו תקין.')
+    if not errors and is_new and Trainer.find_by_id(form['id_number']):
+        errors.append('כבר קיים מאמן עם תעודת הזהות הזו.')
+    return errors
+
+
+@bp.route('/trainers')
+@manager_required
+def trainers():
+    """רשימת המאמנים, עם סינון: פעילים (ברירת מחדל), הוסרו או כולם."""
+    status = request.args.get('status', 'active')
+    if status not in ('active', 'removed', 'all'):
+        status = 'active'
+    return render_template('manager/trainers.html',
+                           trainers=Trainer.all(status), status=status)
+
+
+@bp.route('/trainers/new', methods=['GET', 'POST'])
+@bp.route('/trainers/<trainer_id>/edit', methods=['GET', 'POST'])
+@manager_required
+def trainer_form(trainer_id=None):
+    """טופס אחד להוספה ולעריכה: ריק כשאין trainer_id, ומלא כשיש."""
+    trainer = None
+    if trainer_id:
+        trainer = Trainer.find_by_id(trainer_id)
+        if trainer is None:
+            abort(404)
+
+    if request.method == 'GET':
+        if trainer:
+            form = {'id_number': trainer.id, 'full_name': trainer.full_name,
+                    'phone': trainer.phone, 'birth_date': trainer.birth_date.isoformat()}
+        else:
+            form = {}
+        return render_template('manager/trainer_form.html', form=form, trainer=trainer)
+
+    form = {k: v.strip() for k, v in request.form.items()}
+    if trainer:
+        form['id_number'] = trainer.id  # בעריכה תעודת הזהות לא משתנה
+    errors = _trainer_errors(form, is_new=trainer is None)
+    if errors:
+        for message in errors:
+            flash(message, 'error')
+        return render_template('manager/trainer_form.html', form=form, trainer=trainer)
+
+    if trainer:
+        trainer.update(form)
+        flash(f'הפרטים של {form["full_name"]} עודכנו.', 'success')
+    else:
+        Trainer.create(form)
+        flash(f'נוסף מאמן חדש: {form["full_name"]}.', 'success')
+    return redirect(url_for('manager.trainers'))
+
+
+@bp.route('/trainers/<trainer_id>/remove', methods=['POST'])
+@manager_required
+def remove_trainer(trainer_id):
+    """הסרת מאמן מהיום, אם הוא לא משובץ לאימונים עתידיים."""
+    trainer = Trainer.find_by_id(trainer_id)
+    if trainer is None:
+        abort(404)
+    errors = trainer.remove()
+    if errors:
+        for message in errors:
+            flash(message, 'error')
+    else:
+        flash(f'ההסרה בוצעה: {trainer.full_name} כבר לא ברשימת המאמנים הפעילים.', 'success')
+    return redirect(url_for('manager.trainers'))
