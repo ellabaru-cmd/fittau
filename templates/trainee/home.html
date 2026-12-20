@@ -1,0 +1,69 @@
+{% extends 'layout.html' %}
+{% block title %}האזור שלי · FITTAU{% endblock %}
+{% block content %}
+<h1>שלום, {{ current_user.full_name }}</h1>
+<p>המצב שלך נכון ל-{{ today.strftime('%d.%m.%Y') }}.</p>
+
+<div class="stats">
+    <div class="card">
+        <h3>מנוי</h3>
+        {% if status.purchase %}
+            <p><span class="badge badge-success">בתוקף</span></p>
+            <p>מנוי {{ status.purchase.plan_name }}, עד {{ status.purchase.last_day.strftime('%d.%m.%Y') }}.</p>
+        {% else %}
+            <p><span class="badge badge-error">אין מנוי בתוקף</span></p>
+            <p>כדי להירשם לאימונים צריך מנוי בתוקף.</p>
+        {% endif %}
+        {# TODO C3: קישור לרכישת מנוי #}
+    </div>
+
+    <div class="card">
+        <h3>הצהרת בריאות</h3>
+        {% if status.health_signed %}
+            <p><span class="badge badge-success">חתומה</span></p>
+        {% else %}
+            <p><span class="badge badge-error">לא חתומה</span></p>
+            <p>בלי הצהרה חתומה אי אפשר להירשם לאימונים.</p>
+        {% endif %}
+        {# TODO C2: קישור לחתימה על ההצהרה #}
+    </div>
+
+    <div class="card stat">
+        <div class="stat-number">{{ free_left }} / {{ free_total }}</div>
+        <div class="stat-label">אימונים מיוחדים ללא תשלום שנשארו החודש</div>
+    </div>
+</div>
+
+{% if status.purchase and not status.health_signed %}
+    <div class="alert alert-error">יש לך מנוי, אבל הוא ייכנס לתוקף רק אחרי חתימה על הצהרת הבריאות.</div>
+{% endif %}
+
+<h2>האימונים הקרובים שלי</h2>
+{% if upcoming %}
+    <table class="table">
+        <thead>
+            <tr><th>תאריך</th><th>יום</th><th>שעה</th><th>אימון</th><th>מאמן</th></tr>
+        </thead>
+        <tbody>
+        {% for t in upcoming %}
+            <tr>
+                <td>{{ t.starts_at.strftime('%d.%m.%Y') }}</td>
+                <td>{{ t.day_name }}</td>
+                <td>{{ t.starts_at.strftime('%H:%M') }}</td>
+                <td>
+                    {% if t.special_type_name %}
+                        {{ t.special_type_name }}
+                        {% if t.is_paid %}<span class="badge">בתשלום</span>{% endif %}
+                    {% else %}
+                        אימון רגיל
+                    {% endif %}
+                </td>
+                <td>{{ t.trainer_name }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>אין לך הרשמות לאימונים קרובים.</p>
+{% endif %}
+{% endblock %}
