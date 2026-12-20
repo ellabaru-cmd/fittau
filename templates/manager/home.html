@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block title %}ניהול – FITTAU{% endblock %}
+{% block content %}
+<h1>שלום, {{ current_user.full_name }}</h1>
+<p>מצב המכון נכון ל-{{ today.strftime('%d.%m.%Y') }}.</p>
+
+<div class="stats">
+    <div class="card stat">
+        <div class="stat-number">{{ counts.pending }}</div>
+        <div class="stat-label">מתאמנים מחכים לאישור</div>
+    </div>
+    <div class="card stat">
+        <div class="stat-number">{{ counts.trainings_today }}</div>
+        <div class="stat-label">אימונים היום</div>
+    </div>
+    <div class="card stat">
+        <div class="stat-number">{{ counts.active_trainers }}</div>
+        <div class="stat-label">מאמנים פעילים</div>
+    </div>
+</div>
+
+<h2>אזורי ניהול</h2>
+<div class="stats">
+    <div class="card">
+        <h3>דוחות ניהוליים</h3>
+        <p>תפוסה, הכנסות, פעילות מאמנים ועוד.</p>
+        <a class="btn btn-primary" href="{{ url_for('reports.index') }}">לדוחות</a>
+    </div>
+    {# TODO D3: להחליף ב-url_for('manager.trainers') כשהדף יהיה מוכן #}
+    <div class="card">
+        <h3>מאמנים</h3>
+        <p>הוספה, עדכון והסרה של מאמנים, והסמכות.</p>
+        <span class="badge">בקרוב</span>
+    </div>
+    {# TODO D5: להחליף ב-url_for('manager.types') כשהדף יהיה מוכן #}
+    <div class="card">
+        <h3>סוגי אימונים מיוחדים</h3>
+        <p>דרגת קושי, מספר משתתפים מקסימלי ומחיר.</p>
+        <span class="badge">בקרוב</span>
+    </div>
+    {# TODO D2: אישור מתאמנים, כשהמשימה תחולק #}
+    <div class="card">
+        <h3>אישור מתאמנים</h3>
+        <p>מתאמנים חדשים שמחכים לאישור.</p>
+        <span class="badge">בקרוב</span>
+    </div>
+</div>
+{% endblock %}

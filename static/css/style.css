@@ -214,3 +214,24 @@ a { color: var(--primary); }
     .form input, .form select, .form textarea { max-width: none; }
     .card { padding: 14px 16px; }
 }
+
+/* ===== דף הבית של המנהל (משימה D1) ===== */
+
+/* 14. רשת של כרטיסים: כמה בשורה לפי רוחב המסך, אחד מתחת לשני בטלפון */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.stats .card { margin-bottom: 0; }
+
+/* 15. כרטיס של מונה: מספר גדול וטקסט קטן מתחתיו */
+.stat { text-align: center; }
+.stat-number {
+    font-size: 2.6em;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+}
+.stat-label { color: var(--muted); }
