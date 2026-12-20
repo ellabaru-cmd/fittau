@@ -25,7 +25,9 @@
             <p><span class="badge badge-error">לא חתומה</span></p>
             <p>בלי הצהרה חתומה אי אפשר להירשם לאימונים.</p>
         {% endif %}
-        {# TODO C2: קישור לחתימה על ההצהרה #}
+        {% if not status.health_signed %}
+            <a class="btn btn-primary" href="{{ url_for('trainee.health') }}">לחתימה על ההצהרה</a>
+        {% endif %}
     </div>
 
     <div class="card stat">
