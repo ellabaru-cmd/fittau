@@ -45,3 +45,35 @@ def health():
         return redirect(url_for('trainee.home'))
 
     return render_template('trainee/health.html')
+
+
+@bp.route('/buy', methods=['GET', 'POST'])
+@trainee_required
+def buy():
+    """רכישת מנוי בשני שלבים: בחירת תוכנית, ואז מסך אישור עם תאריכים וסכום."""
+    user = get_current_user()
+
+    if request.method == 'GET':
+        return render_template('trainee/buy.html', plans=subscriptions.plans(),
+                               start=subscriptions.next_start_date(user.id))
+
+    plan_name = request.form.get('plan_name', '')
+    q = subscriptions.quote(user.id, plan_name)
+    if q is None:
+        flash('יש לבחור תוכנית מנוי.', 'error')
+        return redirect(url_for('trainee.buy'))
+
+    # שלב 1: הצגת מסך האישור. שום דבר עוד לא נשמר.
+    if request.form.get('confirm') != 'yes':
+        return render_template('trainee/buy_confirm.html', q=q)
+
+    # שלב 2: אישור. הסכום והתאריכים מחושבים מחדש בשרת, ולא נלקחים מהטופס.
+    try:
+        done = subscriptions.purchase(user, plan_name)
+    except ValueError as e:
+        flash(str(e), 'error')
+        return redirect(url_for('trainee.home'))
+    flash(f'רכשת מנוי {done["plan_name"]} '
+          f'מ-{done["start_date"].strftime("%d.%m.%Y")} '
+          f'עד {done["last_day"].strftime("%d.%m.%Y")}.', 'success')
+    return redirect(url_for('trainee.home'))
