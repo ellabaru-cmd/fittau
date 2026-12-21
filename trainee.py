@@ -128,15 +128,20 @@ def register():
         flash('האימון לא נמצא.', 'error')
         return redirect(back)
 
+    # confirm=1 מגיע רק ממסך האישור של C6. המחיר נלקח מה-DB בתוך הטרנזקציה, לא מהטופס.
+    confirm_paid = request.form.get('confirm') == '1'
     try:
-        t = registrations.register(get_current_user(), slot_id, training_date)
+        t = registrations.register(get_current_user(), slot_id, training_date, confirm_paid)
     except registrations.PaymentRequired as p:
-        flash(f'ההרשמה לאימון הזה בתשלום של ₪{p.training["price"]:.0f}.', 'error')
-        return redirect(back)
+        # שום דבר עוד לא נשמר: מציגים מסך אישור עם המחיר
+        return render_template('trainee/confirm_pay.html', t=p.training,
+                               kind=request.form.get('kind', ''),
+                               free_total=config.FREE_SPECIAL_PER_MONTH)
     except registrations.BusinessRuleError as e:
         flash(str(e), 'error')
         return redirect(back)
 
     name = t['special_type_name'] or 'אימון רגיל'
-    flash(f'נרשמת ל{name} ב-{t["starts_at"].strftime("%d.%m.%Y בשעה %H:%M")}.', 'success')
+    paid = f' שולמו ₪{t["amount_paid"]:.0f}.' if t['is_paid'] else ''
+    flash(f'ההרשמה נקלטה: {name}, {t["starts_at"].strftime("%d.%m.%Y בשעה %H:%M")}.{paid}', 'success')
     return redirect(back)
