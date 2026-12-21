@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+{% block title %}לוח אימונים · FITTAU{% endblock %}
+{% block content %}
+<h1>לוח אימונים</h1>
+<p>האימונים של {{ window_days }} הימים הקרובים. אפשר להירשם עד תחילת האימון.</p>
+
+<p>
+    <a class="btn {{ 'btn-primary' if not kind }}" href="{{ url_for('trainee.schedule') }}">הכל</a>
+    {% for value, label in kinds.items() %}
+        <a class="btn {{ 'btn-primary' if kind == value }}"
+           href="{{ url_for('trainee.schedule', kind=value) }}">{{ label }}</a>
+    {% endfor %}
+</p>
+
+{% for day in days %}
+    <h2>יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}</h2>
+    <table class="table">
+        <thead>
+            <tr><th>שעה</th><th>אימון</th><th>מאמן</th><th>מקומות פנויים</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for t in day.trainings %}
+            <tr>
+                <td>{{ t.starts_at.strftime('%H:%M') }}</td>
+                <td>
+                    {% if t.special_type_name %}
+                        {{ t.special_type_name }}
+                        <span class="badge">רמה {{ t.difficulty }}</span>
+                    {% else %}
+                        אימון רגיל
+                    {% endif %}
+                </td>
+                <td>{{ t.trainer_name }}</td>
+                <td>{{ t.free }} מתוך {{ t.capacity }}</td>
+                <td>
+                    {% if t.my_status == 'active' %}
+                        <span class="badge badge-success">רשומה</span>
+                    {% elif t.my_status == 'cancelled' %}
+                        <span class="badge">ביטלת</span>
+                    {% elif t.free == 0 %}
+                        <span class="badge badge-error">מלא</span>
+                    {% else %}
+                        <span class="badge">פנוי</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>אין אימונים בחלון הזה.</p>
+{% endfor %}
+{% endblock %}
