@@ -1,6 +1,8 @@
 """דפי המתאמן (שלב C)."""
 from functools import wraps
 
+from datetime import date
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 import clock
@@ -111,3 +113,30 @@ def schedule():
                            days=timetable.trainee_view(get_current_user().id, kind),
                            kind=kind, kinds=timetable.KINDS,
                            window_days=config.WINDOW_DAYS)
+
+
+@bp.route('/register', methods=['POST'])
+@trainee_required
+@active_subscription_required
+def register():
+    """הרשמה לאימון מהלוח. הבדיקות עצמן נמצאות ב-registrations.register."""
+    back = url_for('trainee.schedule', kind=request.form.get('kind') or None)
+    try:
+        slot_id = int(request.form.get('slot_id', ''))
+        training_date = date.fromisoformat(request.form.get('training_date', ''))
+    except ValueError:
+        flash('האימון לא נמצא.', 'error')
+        return redirect(back)
+
+    try:
+        t = registrations.register(get_current_user(), slot_id, training_date)
+    except registrations.PaymentRequired as p:
+        flash(f'ההרשמה לאימון הזה בתשלום של ₪{p.training["price"]:.0f}.', 'error')
+        return redirect(back)
+    except registrations.BusinessRuleError as e:
+        flash(str(e), 'error')
+        return redirect(back)
+
+    name = t['special_type_name'] or 'אימון רגיל'
+    flash(f'נרשמת ל{name} ב-{t["starts_at"].strftime("%d.%m.%Y בשעה %H:%M")}.', 'success')
+    return redirect(back)
