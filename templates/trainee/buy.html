@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block title %}רכישת מנוי · FITTAU{% endblock %}
+{% block content %}
+<h1>רכישת מנוי</h1>
+<p>המנוי החדש יתחיל ב-<strong>{{ start.strftime('%d.%m.%Y') }}</strong>.
+   אם יש לך מנוי שעוד לא נגמר, החדש מתחיל ביום שאחרי סיומו.</p>
+
+<form method="post" class="form">
+    <div class="stats">
+    {% for p in plans %}
+        <label class="card">
+            <input type="radio" name="plan_name" value="{{ p.plan_name }}" required {{ 'checked' if loop.first }}>
+            <h3>מנוי {{ p.plan_name }}</h3>
+            <div class="stat-number">₪{{ '%.0f' % p.price }}</div>
+            <div class="stat-label">{{ "חודש אחד" if p.duration_months == 1 else p.duration_months ~ " חודשים" }}</div>
+        </label>
+    {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">המשך לאישור</button>
+    <a class="btn" href="{{ url_for('trainee.home') }}">ביטול</a>
+</form>
+{% endblock %}

@@ -10,11 +10,16 @@
         {% if status.purchase %}
             <p><span class="badge badge-success">בתוקף</span></p>
             <p>מנוי {{ status.purchase.plan_name }}, עד {{ status.purchase.last_day.strftime('%d.%m.%Y') }}.</p>
+            {% if status.covered_until > status.purchase.last_day %}
+                <p>ואחריו מנוי שכבר נרכש מראש: מכוסה עד {{ status.covered_until.strftime('%d.%m.%Y') }}.</p>
+            {% endif %}
         {% else %}
             <p><span class="badge badge-error">אין מנוי בתוקף</span></p>
             <p>כדי להירשם לאימונים צריך מנוי בתוקף.</p>
         {% endif %}
-        {# TODO C3: קישור לרכישת מנוי #}
+        <a class="btn btn-primary" href="{{ url_for('trainee.buy') }}">
+            {{ 'הארכת מנוי' if status.purchase else 'רכישת מנוי' }}
+        </a>
     </div>
 
     <div class="card">

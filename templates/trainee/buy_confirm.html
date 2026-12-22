@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}
+{% block title %}אישור רכישה · FITTAU{% endblock %}
+{% block content %}
+<h1>אישור רכישת מנוי</h1>
+
+<div class="card">
+    <table class="table">
+        <tr><th>תוכנית</th><td>מנוי {{ q.plan_name }} ({{ "חודש אחד" if q.duration_months == 1 else q.duration_months ~ " חודשים" }})</td></tr>
+        <tr><th>תחילת המנוי</th><td>{{ q.start_date.strftime('%d.%m.%Y') }}</td></tr>
+        <tr><th>היום האחרון</th><td>{{ q.last_day.strftime('%d.%m.%Y') }}</td></tr>
+        <tr><th>לתשלום</th><td><strong>₪{{ '%.2f' % q.price }}</strong></td></tr>
+    </table>
+</div>
+
+<form method="post" class="form">
+    <input type="hidden" name="plan_name" value="{{ q.plan_name }}">
+    <input type="hidden" name="confirm" value="yes">
+    <button type="submit" class="btn btn-primary">אישור ותשלום</button>
+    <a class="btn" href="{{ url_for('trainee.buy') }}">חזרה</a>
+</form>
+{% endblock %}
