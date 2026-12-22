@@ -145,3 +145,36 @@ def register():
     paid = f' שולמו ₪{t["amount_paid"]:.0f}.' if t['is_paid'] else ''
     flash(f'ההרשמה נקלטה: {name}, {t["starts_at"].strftime("%d.%m.%Y בשעה %H:%M")}.{paid}', 'success')
     return redirect(back)
+
+
+@bp.route('/my')
+@trainee_required
+def my_trainings():
+    """האימונים שלי: עתידיים (עם כפתור ביטול) ואימונים שעברו, כולל מבוטלים.
+
+    פתוח גם בלי מנוי בתוקף, כדי שאפשר יהיה לראות היסטוריה ולבטל הרשמה קיימת.
+    """
+    future, past = registrations.history_for(get_current_user().id)
+    return render_template('trainee/my.html', future=future, past=past)
+
+
+@bp.route('/cancel', methods=['POST'])
+@trainee_required
+def cancel():
+    """ביטול הרשמה. אחרי ביטול לא ניתן להירשם שוב לאותו אימון."""
+    try:
+        slot_id = int(request.form.get('slot_id', ''))
+        training_date = date.fromisoformat(request.form.get('training_date', ''))
+        reg = registrations.cancel(get_current_user().id, slot_id, training_date)
+    except ValueError:
+        flash('ההרשמה לא נמצאה.', 'error')
+        return redirect(url_for('trainee.my_trainings'))
+    except registrations.BusinessRuleError as e:
+        flash(str(e), 'error')
+        return redirect(url_for('trainee.my_trainings'))
+
+    msg = 'ההרשמה בוטלה. לא ניתן להירשם שוב לאימון הזה.'
+    if reg['is_paid']:
+        msg += f' התשלום (₪{reg["amount_paid"]:.0f}) לא מוחזר.'
+    flash(msg, 'success')
+    return redirect(url_for('trainee.my_trainings'))

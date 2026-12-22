@@ -176,3 +176,75 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
 
     training['is_paid'], training['amount_paid'] = is_paid, amount
     return training
+
+
+def history_for(trainee_id):
+    """כל ההרשמות של המתאמן, כולל מבוטלות: (עתידיים, שעברו).
+
+    עתידי = אימון שעוד לא התחיל, ולכן עוד אפשר לבטל אותו.
+    העתידיים מהקרוב לרחוק, ואלה שעברו מהאחרון לראשון.
+    """
+    now = clock.now()
+    with db_cursor() as cur:
+        cur.execute("""
+            SELECT R.slot_id, R.training_date, R.status, R.registered_at, R.cancelled_at,
+                   R.is_paid, R.amount_paid,
+                   TIMESTAMP(T.training_date, FS.start_time) AS starts_at,
+                   FS.day_of_week, T.special_type_name,
+                   TR.full_name AS trainer_name
+            FROM registration AS R
+            JOIN training AS T
+                 ON T.slot_id = R.slot_id AND T.training_date = R.training_date
+            JOIN fixed_slot AS FS ON FS.slot_id = T.slot_id
+            JOIN trainer AS TR ON TR.id_number = T.trainer_id
+            WHERE R.trainee_id = %s
+            ORDER BY starts_at
+        """, (trainee_id,))
+        rows = cur.fetchall()
+    for row in rows:
+        row['day_name'] = DAY_NAMES[row['day_of_week'] - 1]
+    future = [r for r in rows if r['starts_at'] > now]
+    past = [r for r in rows if r['starts_at'] <= now][::-1]
+    return future, past
+
+
+def cancel(trainee_id, slot_id, training_date):
+    """מבטלת הרשמה פעילה לפני תחילת האימון. השורה נשארת עם status='cancelled'.
+
+    אין מחיקה ואין החזר. מחזירה את ההרשמה (כולל is_paid) כדי שאפשר יהיה
+    להציג הודעה מתאימה. זורקת BusinessRuleError כשאי אפשר לבטל.
+    """
+    conn = get_db()
+    conn.start_transaction(isolation_level='READ COMMITTED')
+    cur = conn.cursor(dictionary=True)
+    try:
+        now = clock.now()
+        cur.execute("""
+            SELECT R.status, R.is_paid, R.amount_paid, T.special_type_name,
+                   TIMESTAMP(T.training_date, FS.start_time) AS starts_at
+            FROM registration AS R
+            JOIN training AS T
+                 ON T.slot_id = R.slot_id AND T.training_date = R.training_date
+            JOIN fixed_slot AS FS ON FS.slot_id = T.slot_id
+            WHERE R.trainee_id = %s AND R.slot_id = %s AND R.training_date = %s
+            FOR UPDATE OF R
+        """, (trainee_id, slot_id, training_date))
+        reg = cur.fetchone()
+        if reg is None:
+            raise BusinessRuleError('ההרשמה לא נמצאה.')
+        if reg['status'] == 'cancelled':
+            raise BusinessRuleError('ההרשמה הזו כבר בוטלה.')
+        if reg['starts_at'] <= now:
+            raise BusinessRuleError('אפשר לבטל רק לפני תחילת האימון.')
+
+        cur.execute("""
+            UPDATE registration SET status = 'cancelled', cancelled_at = %s
+            WHERE trainee_id = %s AND slot_id = %s AND training_date = %s
+        """, (now, trainee_id, slot_id, training_date))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+    return reg
