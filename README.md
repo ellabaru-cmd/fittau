@@ -33,15 +33,21 @@
 
 **1. סביבת פייתון.** פותחים את הפרויקט ב-PyCharm עם סביבת `InformationSystem`, ומתקינים את הספריות:
 
+<div dir="ltr">
+
 ```
 pip install -r requirements.txt
 ```
+
+</div>
 
 **2. קובץ ההגדרות.** מעתיקים את `‎.env.example` לקובץ חדש בשם `‎.env`, וממלאים בו את הסיסמה ל-MySQL ואת `SECRET_KEY`. הקובץ `‎.env` לא עולה ל-GitHub, כי הוא מופיע ב-`‎.gitignore`.
 
 השורה `FAKE_NOW=2027-01-11 10:00` נשארת כמו שהיא. נתוני הבדיקה בנויים כאילו היום הוא 11.01.2027, יום ההגשה, והשורה הזו גורמת לאתר לעבוד לפי השעה הזו. בשרת בענן משאירים אותה ריקה.
 
 **3. מסד הנתונים.** ב-Workbench מריצים לפי הסדר:
+
+<div dir="ltr">
 
 ```
 sql/schema.sql
@@ -50,15 +56,23 @@ sql/seed.sql
 sql/test_accounts.sql
 ```
 
+</div>
+
 **4. הרצה.** בטרמינל:
+
+<div dir="ltr">
 
 ```
 flask --app app run --debug
 ```
 
+</div>
+
 ואז פותחים בדפדפן את http://127.0.0.1:5000
 
 ## מבנה התיקיות
+
+<div dir="ltr">
 
 ```
 fittau/
@@ -86,6 +100,8 @@ fittau/
 ├── requirements.txt
 └── .env.example           # variable names, without real values
 ```
+
+</div>
 
 **החלוקה לשכבות:** קובצי הדפים (`trainee.py`, `manager.py`) רק מקבלים את הבקשה ומציגים תבנית. כל הכללים העסקיים והשאילתות נמצאים ב-`services/`. כך כל כלל כתוב במקום אחד, וקל לבדוק אותו.
 
