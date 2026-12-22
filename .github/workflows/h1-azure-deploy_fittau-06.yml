@@ -7,7 +7,7 @@ name: Build and deploy Python app to Azure Web App - fittau-06
 on:
   push:
     branches:
-      - 'h1-azure-deploy'
+      - 'main'
   workflow_dispatch:
 
 jobs:
