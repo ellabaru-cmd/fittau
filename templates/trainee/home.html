@@ -45,6 +45,10 @@
     <div class="alert alert-error">יש לך מנוי, אבל הוא ייכנס לתוקף רק אחרי חתימה על הצהרת הבריאות.</div>
 {% endif %}
 
+{% if status.active %}
+    <p><a class="btn btn-primary" href="{{ url_for('trainee.schedule') }}">ללוח האימונים</a></p>
+{% endif %}
+
 <h2>האימונים הקרובים שלי</h2>
 {% if upcoming %}
     <table class="table">

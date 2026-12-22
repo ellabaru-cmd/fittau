@@ -1,12 +1,32 @@
 """דפי המתאמן (שלב C)."""
+from functools import wraps
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 import clock
 import config
 from auth import get_current_user, trainee_required
-from services import registrations, subscriptions
+from services import registrations, subscriptions, timetable
 
 bp = Blueprint('trainee', __name__, url_prefix='/trainee')
+
+
+def active_subscription_required(view):
+    """לוח האימונים ופעולות ההרשמה פתוחים רק למתאמן עם מנוי בתוקף והצהרה חתומה.
+
+    בא אחרי @trainee_required, ולכן כאן כבר ידוע שהמשתמש מחובר כמתאמן.
+    """
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        status = subscriptions.subscription_status(get_current_user())
+        if not status['active']:
+            if status['purchase'] and not status['health_signed']:
+                flash('כדי להירשם לאימונים צריך לחתום קודם על הצהרת הבריאות.', 'error')
+                return redirect(url_for('trainee.health'))
+            flash('לוח האימונים פתוח רק למנויים. אפשר לרכוש מנוי כאן.', 'error')
+            return redirect(url_for('trainee.buy'))
+        return view(*args, **kwargs)
+    return wrapper
 
 
 @bp.route('/')
@@ -77,3 +97,17 @@ def buy():
           f'מ-{done["start_date"].strftime("%d.%m.%Y")} '
           f'עד {done["last_day"].strftime("%d.%m.%Y")}.', 'success')
     return redirect(url_for('trainee.home'))
+
+
+@bp.route('/schedule')
+@trainee_required
+@active_subscription_required
+def schedule():
+    """לוח האימונים לשבועיים הקרובים, עם סינון לפי סוג (?kind=regular או special)."""
+    kind = request.args.get('kind', '')
+    if kind not in timetable.KINDS:
+        kind = ''
+    return render_template('trainee/schedule.html',
+                           days=timetable.trainee_view(get_current_user().id, kind),
+                           kind=kind, kinds=timetable.KINDS,
+                           window_days=config.WINDOW_DAYS)
