@@ -40,7 +40,12 @@
                     {% elif t.free == 0 %}
                         <span class="badge badge-error">מלא</span>
                     {% else %}
-                        <span class="badge">פנוי</span>
+                        <form method="post" action="{{ url_for('trainee.register') }}">
+                            <input type="hidden" name="slot_id" value="{{ t.slot_id }}">
+                            <input type="hidden" name="training_date" value="{{ t.training_date.isoformat() }}">
+                            <input type="hidden" name="kind" value="{{ kind }}">
+                            <button type="submit" class="btn btn-primary">הרשמה</button>
+                        </form>
                     {% endif %}
                 </td>
             </tr>

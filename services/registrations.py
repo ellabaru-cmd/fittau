@@ -1,11 +1,23 @@
-"""הרשמות של מתאמן לאימונים: בשלב הזה רק קריאה (C1). ההרשמה והביטול יגיעו ב-C5 וב-C6."""
-from datetime import date
+"""הרשמות של מתאמן לאימונים: קריאה (C1), הרשמה בטרנזקציה (C5, C6) וביטול (C7)."""
+from datetime import date, timedelta
 
 import clock
 import config
-from db import db_cursor
+from db import db_cursor, get_db
 
 DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
+
+
+class BusinessRuleError(Exception):
+    """הפעולה נחסמה בגלל כלל עסקי. ההודעה מוצגת למתאמן כמו שהיא."""
+
+
+class PaymentRequired(Exception):
+    """המכסה החינמית לאימונים מיוחדים בחודש נגמרה: צריך אישור תשלום (C6)."""
+
+    def __init__(self, training):
+        super().__init__('ההרשמה לאימון הזה בתשלום.')
+        self.training = training
 
 
 def upcoming_for(trainee_id):
@@ -55,3 +67,112 @@ def free_specials_used(trainee_id, day=None):
               AND T.training_date < %s + INTERVAL 1 MONTH
         """, (trainee_id, month_start, month_start))
         return cur.fetchone()['used']
+
+
+def week_start(day):
+    """יום ראשון של השבוע (ראשון–שבת) שבו נמצא day."""
+    return day - timedelta(days=day.isoweekday() % 7)
+
+
+def register(trainee, slot_id, training_date, confirm_paid=False):
+    """רושמת מתאמן לאימון. כל הבדיקות וההכנסה רצות בטרנזקציה אחת.
+
+    שורת האימון ננעלת ב-SELECT ... FOR UPDATE, כך ששני מתאמנים שנרשמים
+    באותו רגע למקום האחרון לא יכולים לעבור את בדיקת התפוסה יחד.
+    מחזירה את פרטי האימון. זורקת BusinessRuleError כשכלל נחסם,
+    ו-PaymentRequired כשנדרש תשלום ועוד לא אושר (confirm_paid=False).
+    """
+    from services.subscriptions import subscription_status  # כדי להימנע מייבוא מעגלי
+    from services.timetable import window_end
+
+    conn = get_db()
+    # READ COMMITTED: אחרי שהנעילה משתחררת, הספירות רואות את מה שהטרנזקציה
+    # הקודמת שמרה. בברירת המחדל (REPEATABLE READ) הן היו רואות "צילום" ישן,
+    # ושני מתאמנים היו נרשמים למקום האחרון (נבדק עם שני threads).
+    conn.start_transaction(isolation_level='READ COMMITTED')
+    cur = conn.cursor(dictionary=True)
+    try:
+        now = clock.now()
+        # נעילת שורת האימון קודם כל, עד סוף הטרנזקציה
+        cur.execute("""
+            SELECT T.slot_id, T.training_date, FS.training_kind, T.special_type_name,
+                   TIMESTAMP(T.training_date, FS.start_time) AS starts_at,
+                   COALESCE(ST.max_participants, %s) AS capacity,
+                   ST.registration_price AS price
+            FROM training AS T
+            JOIN fixed_slot AS FS ON FS.slot_id = T.slot_id
+            LEFT JOIN special_training_type AS ST ON ST.type_name = T.special_type_name
+            WHERE T.slot_id = %s AND T.training_date = %s
+            FOR UPDATE OF T
+        """, (config.MAX_REGULAR_PARTICIPANTS, slot_id, training_date))
+        training = cur.fetchone()
+        if training is None:
+            raise BusinessRuleError('האימון לא נמצא.')
+
+        # 1-2. מנוי בתוקף והצהרה חתומה
+        status = subscription_status(trainee)
+        if not status['purchase']:
+            raise BusinessRuleError('אין לך מנוי בתוקף.')
+        if not status['health_signed']:
+            raise BusinessRuleError('צריך לחתום על הצהרת הבריאות לפני ההרשמה.')
+
+        # 3-4. חלון של 14 יום, והאימון עוד לא התחיל
+        if training['starts_at'] <= now:
+            raise BusinessRuleError('האימון כבר התחיל, ואי אפשר להירשם אליו.')
+        if training['starts_at'] > window_end(now):
+            raise BusinessRuleError(f'אפשר להירשם רק לאימונים ב-{config.WINDOW_DAYS} הימים הקרובים.')
+
+        # 5. לא רשומה כבר, ולא ביטלה בעבר
+        cur.execute("""
+            SELECT status FROM registration
+            WHERE trainee_id = %s AND slot_id = %s AND training_date = %s
+        """, (trainee.id, slot_id, training_date))
+        existing = cur.fetchone()
+        if existing and existing['status'] == 'active':
+            raise BusinessRuleError('את כבר רשומה לאימון הזה.')
+        if existing:
+            raise BusinessRuleError('ביטלת את ההרשמה לאימון הזה, ולא ניתן להירשם אליו שוב.')
+
+        # 6. מקום פנוי
+        cur.execute("""
+            SELECT COUNT(*) AS n FROM registration
+            WHERE slot_id = %s AND training_date = %s AND status = 'active'
+        """, (slot_id, training_date))
+        if cur.fetchone()['n'] >= training['capacity']:
+            raise BusinessRuleError('האימון מלא.')
+
+        # 7. אימון רגיל: מכסה שבועית. אימון מיוחד: חינם או בתשלום.
+        is_paid, amount = False, 0
+        if training['training_kind'] == 'regular':
+            start = week_start(training['training_date'])
+            cur.execute("""
+                SELECT COUNT(*) AS n
+                FROM registration AS R
+                JOIN fixed_slot AS FS ON FS.slot_id = R.slot_id
+                WHERE R.trainee_id = %s AND R.status = 'active'
+                  AND FS.training_kind = 'regular'
+                  AND R.training_date >= %s AND R.training_date < %s
+            """, (trainee.id, start, start + timedelta(days=7)))
+            if cur.fetchone()['n'] >= config.WEEKLY_REGULAR_LIMIT:
+                raise BusinessRuleError(
+                    f'הגעת למכסה של {config.WEEKLY_REGULAR_LIMIT} אימונים רגילים '
+                    f'בשבוע של {start.strftime("%d.%m")}.')
+        elif free_specials_used(trainee.id, training['training_date']) >= config.FREE_SPECIAL_PER_MONTH:
+            if not confirm_paid:
+                raise PaymentRequired(training)
+            is_paid, amount = True, training['price']
+
+        cur.execute("""
+            INSERT INTO registration
+                (trainee_id, slot_id, training_date, registered_at, status, is_paid, amount_paid)
+            VALUES (%s, %s, %s, %s, 'active', %s, %s)
+        """, (trainee.id, slot_id, training_date, now, is_paid, amount))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+    training['is_paid'], training['amount_paid'] = is_paid, amount
+    return training
