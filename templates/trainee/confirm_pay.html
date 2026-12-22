@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}אישור תשלום · FITTAU{% endblock %}
+{% block content %}
+<h1>אישור תשלום</h1>
+<div class="card">
+    <p>ניצלת החודש את {{ free_total }} האימונים המיוחדים ללא תשלום.
+       ההרשמה לאימון הזה בתשלום.</p>
+    <table class="table">
+        <tr><th>אימון</th><td>{{ t.special_type_name }}</td></tr>
+        <tr><th>מועד</th><td>{{ t.starts_at.strftime('%d.%m.%Y בשעה %H:%M') }}</td></tr>
+        <tr><th>מחיר</th><td>₪{{ '%.0f' % t.price }}</td></tr>
+    </table>
+    <div class="alert alert-error">אין החזר כספי: גם אם תבטלי את ההרשמה, התשלום לא יוחזר.</div>
+    <form method="post" action="{{ url_for('trainee.register') }}">
+        <input type="hidden" name="slot_id" value="{{ t.slot_id }}">
+        <input type="hidden" name="training_date" value="{{ t.training_date.isoformat() }}">
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="hidden" name="confirm" value="1">
+        <button type="submit" class="btn btn-primary">אישור ותשלום ₪{{ '%.0f' % t.price }}</button>
+        <a class="btn" href="{{ url_for('trainee.schedule', kind=kind or None) }}">ביטול</a>
+    </form>
+</div>
+{% endblock %}
