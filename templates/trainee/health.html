@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+{% block title %}הצהרת בריאות · FITTAU{% endblock %}
+{% block content %}
+<h1>הצהרת בריאות</h1>
+
+<div class="card">
+    <p>אני, {{ current_user.full_name }}, מצהיר/ה כי:</p>
+    <ul>
+        <li>מצב בריאותי מאפשר לי להשתתף בפעילות גופנית במכון.</li>
+        <li>לא ידוע לי על מחלה, פציעה או מגבלה רפואית שמונעת ממני להתאמן.</li>
+        <li>אם יחול שינוי במצב בריאותי, אפסיק להתאמן ואעדכן את צוות המכון.</li>
+        <li>אני משתתף/ת באימונים על אחריותי, ואפעל לפי הנחיות המאמנים.</li>
+    </ul>
+    <p><strong>שימו לב:</strong> אחרי החתימה אי אפשר לבטל אותה.</p>
+</div>
+
+<form method="post" class="form">
+    <label>
+        <input type="checkbox" name="agree" value="yes" required>
+        קראתי ואני מאשר/ת את ההצהרה
+    </label>
+    <button type="submit" class="btn btn-primary">חתימה</button>
+</form>
+{% endblock %}

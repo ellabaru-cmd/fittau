@@ -94,6 +94,13 @@ class Trainee(User):
     def home_url(self):
         return url_for('trainee.home')
 
+    def sign_health_declaration(self):
+        """Sign the health declaration (C2). Per the forum assumption it cannot be undone."""
+        with db_cursor() as cur:
+            cur.execute('UPDATE trainee SET health_declaration_signed = TRUE WHERE id_number = %s',
+                        (self.id,))
+        self._health_signed = True
+
     @classmethod
     def create(cls, data, password_hash, registration_date):
         """New trainee from the registration form: not approved, health form not signed."""
