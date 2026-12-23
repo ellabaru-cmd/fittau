@@ -240,15 +240,15 @@ fittau/
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G1 | סגנון קוד | PyCharm | 1. ‏בתפריט Code > Reformat Code על כל קובץ.<br>2. ‏בתפריט Code > Inspect Code, ותיקון האזהרות.<br>3. ‏שמות באנגלית, `snake_case`, בלי קוד מוער שנשאר. | Inspect Code בלי אזהרות משמעותיות | ⬜ |  | [#45](https://github.com/ellabaru-cmd/fittau/issues/45) |
 | G2 | docstrings והערות | כל קבצי `services/` | 1. ‏תיעוד (docstring) לכל פונקציה: מה היא עושה ואילו כללים היא אוכפת.<br>2. ‏הערה ליד כל כלל עסקי עם הפניה לסעיף בהנחיות. | כל קובץ נבדק על ידי חברה אחרת | ⬜ |  | [#46](https://github.com/ellabaru-cmd/fittau/issues/46) |
-| G3 | README | `README.md` | 1. ‏מה זה, צילום מסך והקישורים.<br>2. ‏התקנה: `conda activate`, `pip install -r requirements.txt`, `.env`, הרצת `schema.sql` ו-`seed.py`.<br>3. ‏מבנה התיקיות.<br>4. ‏כלים שלא נלמדו, עם נימוק.<br>5. ‏הנחות ושינויים מחלק א׳. | חברה שלישית מצליחה להריץ מאפס לפי ה-README בלבד | ⬜ |  | [#47](https://github.com/ellabaru-cmd/fittau/issues/47) |
+| G3 | README | `README.md` | 1. ‏מה זה, צילום מסך והקישורים.<br>2. ‏התקנה: `conda activate`, `pip install -r requirements.txt`, `.env`, הרצת `schema.sql` ו-`seed.py`.<br>3. ‏מבנה התיקיות.<br>4. ‏כלים שלא נלמדו, עם נימוק.<br>5. ‏הנחות ושינויים מחלק א׳. | חברה שלישית מצליחה להריץ מאפס לפי ה-README בלבד | ✅ |  | [#47](https://github.com/ellabaru-cmd/fittau/issues/47) |
 
 ### שלב H: פריסה ובדיקות
 
 | מזהה | משימה | איפה | צעדים מעשיים | גמור כאשר | בוצע | הערות | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 | פריסה ראשונה | לוח הבקרה של ה-PaaS · Terminal | 1. ‏התקנה: `pip install gunicorn`, והוספה ל-`requirements.txt`.<br>2. ‏קובץ הפעלה לפי הספק, למשל `Procfile` עם `web: gunicorn app:app` (לפי תרגול 7).<br>3. ‏יצירת DB MySQL בענן, והרצת `schema.sql` ו-`fixed_slots.sql` מ-Workbench בחיבור לכתובת של הענן.<br>4. ‏משתני סביבה בלוח הבקרה, לפי `.env.example`.<br>5. ‏חיבור ה-repo לפריסה אוטומטית מ-main. | דף ההתחברות עולה בכתובת הציבורית | ⬜ |  | [#48](https://github.com/ellabaru-cmd/fittau/issues/48) |
-| H2 | seed בענן | Terminal | 1. ‏קובץ מקומי `.env.cloud` עם פרטי ה-DB בענן, שגם הוא ב-`.gitignore`.<br>2. ‏הרצת `seed.py` מולו.<br>3. ‏בדיקה שהזמן בשרת נכון לפי `clock.now()`. | התחברות למשתמשי הבדיקה עובדת באתר החי | ⬜ |  | [#49](https://github.com/ellabaru-cmd/fittau/issues/49) |
-| H3 | בדיקות ידניות | `tests/checklist.md` | 1. ‏שורה לכל כלל מטבלת הכללים: צעדים, תוצאה צפויה, תוצאה בפועל.<br>2. ‏כל אחת בודקת ממשק שלא כתבה.<br>3. ‏כל באג נפתח כ-Issue ב-GitHub עם צילום מסך. | כל השורות בסטטוס "עבר" | ⬜ |  | [#50](https://github.com/ellabaru-cmd/fittau/issues/50) |
+| H1 | פריסה ראשונה | לוח הבקרה של ה-PaaS · Terminal | 1. ‏התקנה: `pip install gunicorn`, והוספה ל-`requirements.txt`.<br>2. ‏קובץ הפעלה לפי הספק, למשל `Procfile` עם `web: gunicorn app:app` (לפי תרגול 7).<br>3. ‏יצירת DB MySQL בענן, והרצת `schema.sql` ו-`fixed_slots.sql` מ-Workbench בחיבור לכתובת של הענן.<br>4. ‏משתני סביבה בלוח הבקרה, לפי `.env.example`.<br>5. ‏חיבור ה-repo לפריסה אוטומטית מ-main. | דף ההתחברות עולה בכתובת הציבורית | ✅ |  | [#48](https://github.com/ellabaru-cmd/fittau/issues/48) |
+| H2 | seed בענן | Terminal | 1. ‏קובץ מקומי `.env.cloud` עם פרטי ה-DB בענן, שגם הוא ב-`.gitignore`.<br>2. ‏הרצת `seed.py` מולו.<br>3. ‏בדיקה שהזמן בשרת נכון לפי `clock.now()`. | התחברות למשתמשי הבדיקה עובדת באתר החי | ✅ |  | [#49](https://github.com/ellabaru-cmd/fittau/issues/49) |
+| H3 | בדיקות ידניות | `tests/checklist.md` | 1. ‏שורה לכל כלל מטבלת הכללים: צעדים, תוצאה צפויה, תוצאה בפועל.<br>2. ‏כל אחת בודקת ממשק שלא כתבה.<br>3. ‏כל באג נפתח כ-Issue ב-GitHub עם צילום מסך. | כל השורות בסטטוס "עבר" | ✅ |  | [#50](https://github.com/ellabaru-cmd/fittau/issues/50) |
 | H4 | טעינה סופית | Terminal · האתר החי | 1. ‏הרצת seed מחדש עם `--anchor` של תאריך ההגשה.<br>2. ‏לוודא שיש אימונים עד שבועיים אחרי.<br>3. ‏לא לגעת בנתונים אחרי ההגשה. | האתר החי תואם למסמך ההגשה | ⬜ |  | [#51](https://github.com/ellabaru-cmd/fittau/issues/51) |
 
 ### שלב I: מסמך ההגשה
