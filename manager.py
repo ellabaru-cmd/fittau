@@ -285,3 +285,46 @@ def new_training():
         types=schedule_service.types_with_trainers(training_date) if is_special else [],
         trainers=(schedule_service.eligible_trainers(training_date, type_name)
                   if not is_special or type_name else []))
+
+
+
+# ---------------------------------------------------------------------
+# D7: החלפת מאמן או סוג
+# ---------------------------------------------------------------------
+@bp.route('/schedule/<int:slot_id>/<training_date>/edit', methods=['GET', 'POST'])
+@manager_required
+def edit_training(slot_id, training_date):
+    """החלפת מאמן, ובאימון מיוחד בלי רשומים גם החלפת סוג."""
+    day = _parse_date(training_date)
+    training = schedule_service.get_training(slot_id, day) if day else None
+    if training is None:
+        abort(404)
+    back = url_for('manager.schedule', week=schedule_service.week_start(day).isoformat())
+    if training['is_past']:
+        flash('אי אפשר לשנות אימון שכבר התחיל או עבר.', 'error')
+        return redirect(back)
+
+    source = request.form if request.method == 'POST' else request.args
+    type_name = source.get('type_name') or training['special_type_name']
+
+    if request.method == 'POST':
+        trainer_id = request.form.get('trainer_id', '')
+        try:
+            if type_name != training['special_type_name']:
+                schedule_service.change_special_type(slot_id, day, type_name, trainer_id,
+                                                     get_current_user().id)
+            else:
+                schedule_service.change_trainer(slot_id, day, trainer_id, get_current_user().id)
+        except schedule_service.ScheduleError as e:
+            flash(str(e), 'error')
+        else:
+            flash('האימון עודכן. ההרשמות אליו נשארו כמו שהיו.', 'success')
+            return redirect(back)
+
+    can_change_type = training['training_kind'] == 'special' and training['registered'] == 0
+    return render_template(
+        'manager/training_edit.html', training=training, back=back, type_name=type_name,
+        day_name=schedule_service.DAY_NAMES[training['day_of_week'] - 1],
+        can_change_type=can_change_type,
+        types=schedule_service.types_with_trainers(day) if can_change_type else [],
+        trainers=schedule_service.eligible_trainers(day, type_name))
