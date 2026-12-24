@@ -353,3 +353,29 @@ def plans():
                   'הוא יחול מהרכישה הבאה, ורכישות קודמות לא משתנות.', 'success')
             return redirect(url_for('manager.plans'))
     return render_template('manager/plans.html', plans=all_plans())
+
+
+# ---------------------------------------------------------------------
+# D9: צפייה במתאמנים
+# ---------------------------------------------------------------------
+@bp.route('/trainees')
+@manager_required
+def trainees():
+    """טבלת מתאמנים עם חיפוש לפי שם או ת"ז (?q=)."""
+    q = request.args.get('q', '').strip()
+    return render_template('manager/trainees.html', q=q, trainees=trainees_service.search(q))
+
+
+@bp.route('/trainees/<trainee_id>')
+@manager_required
+def trainee_detail(trainee_id):
+    """דף מתאמן: פרטים, מנויים, הרשמות וביטולים."""
+    trainee = trainees_service.find(trainee_id)
+    if trainee is None:
+        abort(404)
+    regs = trainees_service.registrations(trainee_id)
+    return render_template(
+        'manager/trainee.html', trainee=trainee,
+        purchases=trainees_service.purchases(trainee_id),
+        active=[r for r in regs if r['status'] == 'active'],
+        cancelled=[r for r in regs if r['status'] == 'cancelled'])

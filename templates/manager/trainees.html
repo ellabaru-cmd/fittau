@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block title %}מתאמנים – FITTAU{% endblock %}
+{% block content %}
+<h1>מתאמנים</h1>
+
+<form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="חיפוש לפי שם או ת״ז">
+    <button type="submit" class="btn btn-primary">חיפוש</button>
+    {% if q %}<a class="btn" href="{{ url_for('manager.trainees') }}">ניקוי</a>{% endif %}
+</form>
+
+<p>{{ trainees|length }} מתאמנים{% if q %} עבור "{{ q }}"{% endif %}.</p>
+
+{% if trainees %}
+<table class="table">
+    <thead>
+        <tr><th>שם</th><th>ת״ז</th><th>אימייל</th><th>טלפון</th><th>נרשם</th><th>מצב</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for t in trainees %}
+        <tr>
+            <td>{{ t.full_name }}</td>
+            <td>{{ t.id_number }}</td>
+            <td>{{ t.email }}</td>
+            <td>{{ t.phone }}</td>
+            <td>{{ t.registration_date.strftime('%d.%m.%Y') }}</td>
+            <td>{% if t.is_approved %}<span class="badge badge-success">מאושר</span>{% else %}<span class="badge">ממתין</span>{% endif %}</td>
+            <td><a class="btn" href="{{ url_for('manager.trainee_detail', trainee_id=t.id_number) }}">פרטים</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert">לא נמצאו מתאמנים.</div>
+{% endif %}
+{% endblock %}
