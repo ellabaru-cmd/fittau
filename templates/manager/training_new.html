@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% block title %}שיבוץ אימון – FITTAU{% endblock %}
+{% block content %}
+<p><a href="{{ back }}">חזרה ללוח</a></p>
+<h1>שיבוץ אימון {{ 'מיוחד' if is_special else 'רגיל' }}</h1>
+<p>יום {{ day_name }}, {{ training_date.strftime('%d.%m.%Y') }}, בשעה {{ starts_at.strftime('%H:%M') }}.</p>
+
+{% if is_special %}
+{# שלב 1 באימון מיוחד: בוחרים סוג. הטופס נשלח ב-GET כדי לטעון את המאמנים המוסמכים לסוג #}
+<form method="get" class="form">
+    <input type="hidden" name="slot_id" value="{{ slot.slot_id }}">
+    <input type="hidden" name="date" value="{{ training_date.isoformat() }}">
+    <label>סוג האימון
+        <select name="type_name" required>
+            <option value="">בחרי סוג</option>
+            {% for t in types %}
+            <option value="{{ t }}" {% if t == type_name %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="btn">הצגת מאמנים מוסמכים</button>
+</form>
+{% endif %}
+
+{% if not is_special or type_name %}
+<form method="post" class="form">
+    <input type="hidden" name="slot_id" value="{{ slot.slot_id }}">
+    <input type="hidden" name="date" value="{{ training_date.isoformat() }}">
+    {% if type_name %}<input type="hidden" name="type_name" value="{{ type_name }}">{% endif %}
+    {% if trainers %}
+    <label>מאמן{% if type_name %} (מוסמכים ל"{{ type_name }}"){% endif %}
+        <select name="trainer_id" required>
+            {% for t in trainers %}
+            <option value="{{ t.id_number }}">{{ t.full_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="btn btn-primary">שיבוץ</button>
+    {% else %}
+    <div class="alert alert-error">אין מאמן פעיל שאפשר לשבץ לאימון הזה.</div>
+    {% endif %}
+</form>
+{% endif %}
+{% endblock %}
