@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% block title %}מחירי מנויים – FITTAU{% endblock %}
+{% block content %}
+<h1>מחירי מנויים</h1>
+<p>מחיר חדש יחול מהרכישה הבאה. רכישות קודמות שומרות את הסכום ששולם בהן.</p>
+
+<table class="table">
+    <thead>
+        <tr><th>תוכנית</th><th>משך</th><th>מחיר נוכחי</th><th>מחיר חדש</th></tr>
+    </thead>
+    <tbody>
+        {% for p in plans %}
+        <tr>
+            <td>{{ p.plan_name }}</td>
+            <td>{{ p.duration_months }} חודשים</td>
+            <td>{{ p.price }} ₪</td>
+            <td>
+                <form method="post" class="inline-form">
+                    <input type="hidden" name="plan_name" value="{{ p.plan_name }}">
+                    <input type="number" name="price" value="{{ p.price }}" min="0" max="99999.99" step="0.01" required>
+                    <button type="submit" class="btn btn-primary">שמירה</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
