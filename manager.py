@@ -1,14 +1,17 @@
 """דפי המנהל (שלב D)."""
 import re
+from datetime import datetime, time, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import clock
-from auth import manager_required
+from auth import get_current_user, manager_required
 from db import db_cursor
+from services import schedule as schedule_service
 from services import trainees as trainees_service
 from services.schedule import SpecialType
 from services.trainers import Trainer
+
 
 bp = Blueprint('manager', __name__, url_prefix='/manager')
 
@@ -224,3 +227,61 @@ def approve_trainee(trainee_id):
     else:
         flash('המתאמן לא נמצא ברשימת הממתינים. ייתכן שכבר אושר.', 'error')
     return redirect(url_for('manager.pending'))
+
+
+
+# ---------------------------------------------------------------------
+# D6: לוח שבועי ושיבוץ אימונים
+# ---------------------------------------------------------------------
+def _parse_date(text, default=None):
+    """תאריך מהכתובת בפורמט YYYY-MM-DD, או default אם הוא חסר או לא תקין."""
+    try:
+        return datetime.strptime(text or '', '%Y-%m-%d').date()
+    except ValueError:
+        return default
+
+
+@bp.route('/schedule')
+@manager_required
+def schedule():
+    """הלוח של שבוע אחד, עם ניווט לשבוע הקודם והבא דרך ?week=."""
+    start = schedule_service.week_start(_parse_date(request.args.get('week'), clock.today()))
+    return render_template('manager/schedule.html',
+                           days=schedule_service.week_view(start), start=start,
+                           prev_week=start - timedelta(days=7),
+                           next_week=start + timedelta(days=7),
+                           this_week=schedule_service.week_start(clock.today()))
+
+
+@bp.route('/schedule/new', methods=['GET', 'POST'])
+@manager_required
+def new_training():
+    """שיבוץ אימון במועד ריק. באימון מיוחד בוחרים קודם סוג, ואז מאמן מוסמך לו."""
+    source = request.form if request.method == 'POST' else request.args
+    slot = schedule_service.find_slot(source.get('slot_id', ''))
+    training_date = _parse_date(source.get('date'))
+    if slot is None or training_date is None:
+        abort(404)
+    type_name = source.get('type_name') or None
+    back = url_for('manager.schedule', week=schedule_service.week_start(training_date).isoformat())
+
+    if request.method == 'POST':
+        try:
+            schedule_service.create_training(slot['slot_id'], training_date,
+                                             request.form.get('trainer_id', ''), type_name,
+                                             get_current_user().id)
+        except schedule_service.ScheduleError as e:
+            flash(str(e), 'error')
+        else:
+            flash('האימון שובץ, והוא מופיע עכשיו בלוח של המתאמנים.', 'success')
+            return redirect(back)
+
+    is_special = slot['training_kind'] == 'special'
+    return render_template(
+        'manager/training_new.html', slot=slot, training_date=training_date,
+        starts_at=datetime.combine(training_date, time()) + slot['start_time'],
+        day_name=schedule_service.DAY_NAMES[slot['day_of_week'] - 1],
+        is_special=is_special, type_name=type_name, back=back,
+        types=schedule_service.types_with_trainers(training_date) if is_special else [],
+        trainers=(schedule_service.eligible_trainers(training_date, type_name)
+                  if not is_special or type_name else []))

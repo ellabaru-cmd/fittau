@@ -1,7 +1,10 @@
 """שכבת הלוח (שלב D): סוגי אימונים מיוחדים. בהמשך גם לוח האימונים והשיבוץ."""
+from datetime import datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 
+import clock
 from db import db_cursor
+
 
 # הגבלות של סוג אימון מיוחד. אותם ערכים כמו ה-CHECK בסכמה,
 # כדי שהמשתמש יקבל הודעה ברורה במקום שגיאה של MySQL
@@ -108,3 +111,119 @@ class SpecialType:
                         'WHERE type_name = %s',
                         (values['difficulty'], values['max_participants'],
                          values['registration_price'], self._name))
+
+
+
+# ---------------------------------------------------------------------
+# D6: לוח שבועי ושיבוץ אימונים
+# ---------------------------------------------------------------------
+DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
+
+
+class ScheduleError(Exception):
+    """השיבוץ נחסם בגלל כלל עסקי. ההודעה מוצגת למנהל כמו שהיא."""
+
+
+def week_start(day):
+    """יום ראשון של השבוע (ראשון עד שבת) שבו נמצא day."""
+    return day - timedelta(days=day.isoweekday() % 7)
+
+
+def day_of_week(day):
+    """מספר היום כמו בטבלה fixed_slot: 1 = ראשון, 7 = שבת."""
+    return day.isoweekday() % 7 + 1
+
+
+def week_view(start):
+    """הלוח של שבוע אחד: לכל יום, כל המועדים הקבועים שלו, ולכל מועד האימון שקיים בו או None."""
+    end = start + timedelta(days=6)
+    with db_cursor() as cur:
+        cur.execute('SELECT * FROM fixed_slot ORDER BY day_of_week, start_time')
+        slots = cur.fetchall()
+        cur.execute(
+            'SELECT t.slot_id, t.training_date, t.special_type_name, tr.full_name AS trainer_name, '
+            "COUNT(r.trainee_id) AS registered "
+            'FROM training t JOIN trainer tr ON tr.id_number = t.trainer_id '
+            'LEFT JOIN registration r ON r.slot_id = t.slot_id '
+            "AND r.training_date = t.training_date AND r.status = 'active' "
+            'WHERE t.training_date BETWEEN %s AND %s '
+            'GROUP BY t.slot_id, t.training_date, t.special_type_name, tr.full_name',
+            (start, end))
+        trainings = {(row['slot_id'], row['training_date']): row for row in cur.fetchall()}
+
+    now = clock.now()
+    days = []
+    for i in range(7):
+        day = start + timedelta(days=i)
+        rows = []
+        for slot in slots:
+            if slot['day_of_week'] != day_of_week(day):
+                continue
+            starts_at = datetime.combine(day, time()) + slot['start_time']
+            rows.append({'slot': slot, 'starts_at': starts_at,
+                         'is_past': starts_at <= now,
+                         'training': trainings.get((slot['slot_id'], day))})
+        days.append({'date': day, 'day_name': DAY_NAMES[i], 'rows': rows})
+    return days
+
+
+def find_slot(slot_id):
+    with db_cursor() as cur:
+        cur.execute('SELECT * FROM fixed_slot WHERE slot_id = %s', (slot_id,))
+        return cur.fetchone()
+
+
+def training_exists(slot_id, training_date):
+    with db_cursor() as cur:
+        cur.execute('SELECT 1 FROM training WHERE slot_id = %s AND training_date = %s',
+                    (slot_id, training_date))
+        return cur.fetchone() is not None
+
+
+def types_with_trainers(on_date):
+    """סוגים מיוחדים שיש להם לפחות מאמן אחד פעיל ומוסמך בתאריך הזה (כלל מטבלת הכללים)."""
+    with db_cursor() as cur:
+        cur.execute(
+            'SELECT DISTINCT c.type_name FROM trainer_certification c '
+            'JOIN trainer tr ON tr.id_number = c.trainer_id '
+            'WHERE tr.removal_date IS NULL OR tr.removal_date > %s '
+            'ORDER BY c.type_name', (on_date,))
+        return [row['type_name'] for row in cur.fetchall()]
+
+
+def eligible_trainers(on_date, type_name=None):
+    """מאמנים שאפשר לשבץ: פעילים בתאריך האימון, ובאימון מיוחד גם מוסמכים לסוג."""
+    sql = ('SELECT tr.id_number, tr.full_name FROM trainer tr '
+           'WHERE (tr.removal_date IS NULL OR tr.removal_date > %s) ')
+    params = [on_date]
+    if type_name:
+        sql += ('AND EXISTS (SELECT 1 FROM trainer_certification c '
+                'WHERE c.trainer_id = tr.id_number AND c.type_name = %s) ')
+        params.append(type_name)
+    with db_cursor() as cur:
+        cur.execute(sql + 'ORDER BY tr.full_name', params)
+        return cur.fetchall()
+
+
+def create_training(slot_id, training_date, trainer_id, type_name, manager_id):
+    """משבצת אימון חדש במועד קבוע ובתאריך מסוים. זורקת ScheduleError אם כלל נשבר."""
+    slot = find_slot(slot_id)
+    if slot is None or slot['day_of_week'] != day_of_week(training_date):
+        raise ScheduleError('המועד שנבחר לא מתאים לתאריך.')
+    if datetime.combine(training_date, time()) + slot['start_time'] <= clock.now():
+        raise ScheduleError('אי אפשר לשבץ אימון במועד שכבר עבר.')
+    if training_exists(slot_id, training_date):
+        raise ScheduleError('כבר קיים אימון במועד הזה.')
+
+    if slot['training_kind'] == 'special':
+        if type_name not in types_with_trainers(training_date):
+            raise ScheduleError('יש לבחור סוג אימון מיוחד שיש לו מאמן מוסמך.')
+    else:
+        type_name = None  # באימון רגיל אין סוג
+    if trainer_id not in {t['id_number'] for t in eligible_trainers(training_date, type_name)}:
+        raise ScheduleError('המאמן שנבחר לא פעיל, או לא מוסמך לסוג האימון.')
+
+    with db_cursor() as cur:
+        cur.execute('INSERT INTO training (slot_id, training_date, trainer_id, assigned_by, '
+                    'special_type_name) VALUES (%s, %s, %s, %s, %s)',
+                    (slot_id, training_date, trainer_id, manager_id, type_name))
