@@ -7,10 +7,13 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 import clock
 from auth import get_current_user, manager_required
 from db import db_cursor
+from services import plans as plans_service
 from services import schedule as schedule_service
 from services import trainees as trainees_service
 from services.schedule import SpecialType
+from services.subscriptions import plans as all_plans
 from services.trainers import Trainer
+
 
 
 bp = Blueprint('manager', __name__, url_prefix='/manager')
@@ -328,3 +331,25 @@ def edit_training(slot_id, training_date):
         can_change_type=can_change_type,
         types=schedule_service.types_with_trainers(day) if can_change_type else [],
         trainers=schedule_service.eligible_trainers(day, type_name))
+
+
+
+# ---------------------------------------------------------------------
+# D8: מחירי מנויים
+# ---------------------------------------------------------------------
+@bp.route('/plans', methods=['GET', 'POST'])
+@manager_required
+def plans():
+    """טבלת תוכניות המנוי, עם שדה מחיר ושמירה לכל תוכנית."""
+    if request.method == 'POST':
+        plan_name = request.form.get('plan_name', '')
+        price, error = plans_service.parse_price(request.form.get('price'))
+        if error:
+            flash(f'{plan_name}: {error}', 'error')
+        elif not plans_service.update_price(plan_name, price):
+            flash('התוכנית לא נמצאה.', 'error')
+        else:
+            flash(f'המחיר של "{plan_name}" עודכן ל-{price} ₪. '
+                  'הוא יחול מהרכישה הבאה, ורכישות קודמות לא משתנות.', 'success')
+            return redirect(url_for('manager.plans'))
+    return render_template('manager/plans.html', plans=all_plans())
