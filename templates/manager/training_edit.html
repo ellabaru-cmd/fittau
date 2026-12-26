@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% block title %}עריכת אימון – FITTAU{% endblock %}
+{% block content %}
+<p><a href="{{ back }}">חזרה ללוח</a></p>
+<h1>עריכת אימון</h1>
+<p>
+    יום {{ day_name }}, {{ training.starts_at.strftime('%d.%m.%Y') }}, בשעה {{ training.starts_at.strftime('%H:%M') }}.
+    {{ training.special_type_name or 'אימון רגיל' }}, עם {{ training.trainer_name }}.
+    רשומים: {{ training.registered }}.
+</p>
+
+{% if training.training_kind == 'special' %}
+    {% if can_change_type %}
+    {# שלב 1 בהחלפת סוג: בוחרים סוג, והטופס נשלח ב-GET כדי לטעון מאמנים מוסמכים לו #}
+    <form method="get" class="form">
+        <label>סוג האימון
+            <select name="type_name">
+                {% for t in types %}
+                <option value="{{ t }}" {% if t == type_name %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="btn">הצגת מאמנים מוסמכים</button>
+    </form>
+    {% else %}
+    <div class="alert">אי אפשר להחליף את הסוג, כי יש לאימון הרשמות פעילות. אפשר להחליף רק מאמן.</div>
+    {% endif %}
+{% endif %}
+
+<form method="post" class="form">
+    <input type="hidden" name="type_name" value="{{ type_name or '' }}">
+    {% if trainers %}
+    <label>מאמן{% if type_name %} (מוסמכים ל"{{ type_name }}"){% endif %}
+        <select name="trainer_id">
+            {% for t in trainers %}
+            <option value="{{ t.id_number }}" {% if t.id_number == training.trainer_id %}selected{% endif %}>{{ t.full_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="btn btn-primary">שמירה</button>
+    {% else %}
+    <div class="alert alert-error">אין מאמן פעיל ומוסמך לסוג הזה.</div>
+    {% endif %}
+</form>
+{% endblock %}

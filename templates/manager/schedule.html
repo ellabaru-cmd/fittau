@@ -25,7 +25,13 @@
                     <td>{{ row.training.special_type_name or 'אימון רגיל' }}</td>
                     <td>{{ row.training.trainer_name }}</td>
                     <td>{{ row.training.registered }}</td>
-                    <td>{% if row.is_past %}<span class="badge">עבר</span>{% endif %}</td>
+                    <td>
+                        {% if row.is_past %}
+                            <span class="badge">עבר</span>
+                        {% else %}
+                            <a class="btn" href="{{ url_for('manager.edit_training', slot_id=row.slot.slot_id, training_date=day.date.isoformat()) }}">עריכה</a>
+                        {% endif %}
+                    </td>
                 {% else %}
                     <td>{{ 'מיוחד' if row.slot.training_kind == 'special' else 'רגיל' }}</td>
                     <td colspan="2"><span class="badge">לא שובץ</span></td>

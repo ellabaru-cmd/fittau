@@ -227,3 +227,61 @@ def create_training(slot_id, training_date, trainer_id, type_name, manager_id):
         cur.execute('INSERT INTO training (slot_id, training_date, trainer_id, assigned_by, '
                     'special_type_name) VALUES (%s, %s, %s, %s, %s)',
                     (slot_id, training_date, trainer_id, manager_id, type_name))
+
+
+
+# ---------------------------------------------------------------------
+# D7: החלפת מאמן או סוג
+# ---------------------------------------------------------------------
+def get_training(slot_id, training_date):
+    """אימון אחד עם המועד שלו, המאמן ומספר הרשומים הפעילים. None אם אין כזה."""
+    with db_cursor() as cur:
+        cur.execute(
+            'SELECT t.slot_id, t.training_date, t.trainer_id, t.special_type_name, '
+            'fs.start_time, fs.day_of_week, fs.training_kind, tr.full_name AS trainer_name, '
+            "(SELECT COUNT(*) FROM registration r WHERE r.slot_id = t.slot_id "
+            "AND r.training_date = t.training_date AND r.status = 'active') AS registered "
+            'FROM training t JOIN fixed_slot fs ON fs.slot_id = t.slot_id '
+            'JOIN trainer tr ON tr.id_number = t.trainer_id '
+            'WHERE t.slot_id = %s AND t.training_date = %s', (slot_id, training_date))
+        row = cur.fetchone()
+    if row:
+        row['starts_at'] = datetime.combine(row['training_date'], time()) + row['start_time']
+        row['is_past'] = row['starts_at'] <= clock.now()
+    return row
+
+
+def change_trainer(slot_id, training_date, trainer_id, manager_id):
+    """מחליפה מאמן. שומרת את המנהל שהחליף ב-assigned_by, וההרשמות נשארות כמו שהן."""
+    training = get_training(slot_id, training_date)
+    if training is None or training['is_past']:
+        raise ScheduleError('אי אפשר לשנות אימון שכבר התחיל או עבר.')
+    allowed = eligible_trainers(training_date, training['special_type_name'])
+    if trainer_id not in {t['id_number'] for t in allowed}:
+        raise ScheduleError('המאמן שנבחר לא פעיל, או לא מוסמך לסוג האימון.')
+    with db_cursor() as cur:
+        cur.execute('UPDATE training SET trainer_id = %s, assigned_by = %s '
+                    'WHERE slot_id = %s AND training_date = %s',
+                    (trainer_id, manager_id, slot_id, training_date))
+
+
+def change_special_type(slot_id, training_date, type_name, trainer_id, manager_id):
+    """מחליפה את הסוג של אימון מיוחד, יחד עם מאמן מוסמך לסוג החדש.
+
+    מותר רק כשאין לאימון הרשמות פעילות, כי הנרשמים בחרו את הסוג הקודם.
+    """
+    training = get_training(slot_id, training_date)
+    if training is None or training['is_past']:
+        raise ScheduleError('אי אפשר לשנות אימון שכבר התחיל או עבר.')
+    if training['training_kind'] != 'special':
+        raise ScheduleError('רק לאימון מיוחד יש סוג.')
+    if training['registered'] > 0:
+        raise ScheduleError(f'אי אפשר להחליף סוג: יש {training["registered"]} הרשמות פעילות לאימון.')
+    if type_name not in types_with_trainers(training_date):
+        raise ScheduleError('יש לבחור סוג אימון מיוחד שיש לו מאמן מוסמך.')
+    if trainer_id not in {t['id_number'] for t in eligible_trainers(training_date, type_name)}:
+        raise ScheduleError('המאמן שנבחר לא פעיל, או לא מוסמך לסוג החדש.')
+    with db_cursor() as cur:
+        cur.execute('UPDATE training SET special_type_name = %s, trainer_id = %s, assigned_by = %s '
+                    'WHERE slot_id = %s AND training_date = %s',
+                    (type_name, trainer_id, manager_id, slot_id, training_date))
