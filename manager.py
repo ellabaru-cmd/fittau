@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 import clock
 from auth import manager_required
 from db import db_cursor
+from services import trainees as trainees_service
 from services.schedule import SpecialType
 from services.trainers import Trainer
 
@@ -200,3 +201,26 @@ def types(type_name=None):
         SpecialType.create(values)
         flash(f'נוסף סוג אימון חדש: "{values["type_name"]}".', 'success')
     return redirect(url_for('manager.types'))
+
+
+
+# ---------------------------------------------------------------------
+# D2: אישור מתאמנים
+# ---------------------------------------------------------------------
+@bp.route('/pending')
+@manager_required
+def pending():
+    """רשימת המתאמנים שמחכים לאישור."""
+    return render_template('manager/pending.html', trainees=trainees_service.pending())
+
+
+@bp.route('/pending/<trainee_id>/approve', methods=['POST'])
+@manager_required
+def approve_trainee(trainee_id):
+    """אישור מתאמן. מעכשיו הוא יכול להתחבר."""
+    name = trainees_service.approve(trainee_id)
+    if name:
+        flash(f'האישור של {name} בוצע. מעכשיו אפשר להתחבר עם החשבון.', 'success')
+    else:
+        flash('המתאמן לא נמצא ברשימת הממתינים. ייתכן שכבר אושר.', 'error')
+    return redirect(url_for('manager.pending'))

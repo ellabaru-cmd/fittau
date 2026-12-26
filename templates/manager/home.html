@@ -36,11 +36,10 @@
         <p>דרגת קושי, מספר משתתפים מקסימלי ומחיר.</p>
         <a class="btn btn-primary" href="{{ url_for('manager.types') }}">לסוגי האימונים</a>
     </div>
-    {# TODO D2: אישור מתאמנים, כשהמשימה תחולק #}
     <div class="card">
         <h3>אישור מתאמנים</h3>
         <p>מתאמנים חדשים שמחכים לאישור.</p>
-        <span class="badge">בקרוב</span>
+        <a class="btn btn-primary" href="{{ url_for('manager.pending') }}">לרשימת הממתינים</a>
     </div>
 </div>
 {% endblock %}

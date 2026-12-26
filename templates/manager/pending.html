@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block title %}אישור מתאמנים – FITTAU{% endblock %}
+{% block content %}
+<h1>אישור מתאמנים</h1>
+<p>מתאמנים שנרשמו באתר ומחכים לאישור. רק אחרי האישור הם יכולים להתחבר.</p>
+
+{% if trainees %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>שם</th>
+            <th>תעודת זהות</th>
+            <th>דוא״ל</th>
+            <th>טלפון</th>
+            <th>נרשם ב-</th>
+            <th>הצהרת בריאות</th>
+            <th>פעולה</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in trainees %}
+        <tr>
+            <td>{{ t.full_name }}</td>
+            <td>{{ t.id_number }}</td>
+            <td>{{ t.email }}</td>
+            <td>{{ t.phone }}</td>
+            <td>{{ t.registration_date.strftime('%d.%m.%Y') }}</td>
+            <td>
+                {% if t.health_declaration_signed %}
+                    <span class="badge badge-success">חתומה</span>
+                {% else %}
+                    <span class="badge">לא חתומה</span>
+                {% endif %}
+            </td>
+            <td>
+                <form method="post" action="{{ url_for('manager.approve_trainee', trainee_id=t.id_number) }}"
+                      class="inline-form">
+                    <button type="submit" class="btn btn-primary">אישור</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-success">אין מתאמנים שמחכים לאישור. 🎉</div>
+{% endif %}
+{% endblock %}
