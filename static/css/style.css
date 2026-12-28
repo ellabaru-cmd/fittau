@@ -260,3 +260,443 @@ a { color: var(--primary); }
     margin: 0;
     accent-color: var(--primary);
 }
+
+/* ===== דף הבית (משימה F4) ===== */
+
+/* 19. פתיחה: רקע כהה מסגול לשחור, טקסט לבן */
+.hero {
+    background: linear-gradient(135deg, #14081c 0%, var(--primary-dark) 55%, var(--primary) 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 64px 48px;
+}
+.hero h1 { color: #fff; font-size: 2.8em; line-height: 1.15; margin: 8px 0 16px; }
+.hero-kicker { letter-spacing: 0.08em; color: #d9c4e6; margin: 0; font-weight: 500; }
+.hero-text { max-width: 560px; font-size: 1.15em; color: #eee; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+.btn-light { background: #fff; color: var(--primary); border-color: #fff; font-weight: 700; }
+.btn-light:hover { background: var(--primary-light); color: var(--primary-dark); }
+.btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hero-numbers { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 32px; color: #d9c4e6; }
+.hero-numbers strong { display: block; color: #fff; font-size: 2em; line-height: 1.1; }
+
+/* 20. פס עם שמות האימונים */
+.class-strip {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px;
+    padding: 20px 0; margin: 8px 0 0;
+    color: var(--muted); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+}
+
+/* 21. אזורים בדף, כותרת ותת-כותרת */
+.section { margin: 56px 0; }
+.section-title { font-size: 1.9em; margin-bottom: 4px; color: #14081c; }
+.section-sub { color: var(--muted); max-width: 640px; margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.grid .card { margin-bottom: 0; }
+.feature h3 { margin-top: 4px; }
+
+/* 22. כרטיס אימון: קו סגול למעלה, נקודות של דרגת קושי */
+.class-grid { grid-template-columns: repeat(3, 1fr); }
+.class-card { border-top: 4px solid var(--primary); transition: transform 0.15s, box-shadow 0.15s; }
+.class-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(20, 8, 28, 0.12); }
+.class-card h3 { margin: 4px 0; color: #14081c; }
+.class-card p { color: var(--muted); min-height: 4.8em; }
+.class-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.9em; color: var(--text); }
+.level { display: inline-flex; gap: 3px; }
+.level i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.level i.on { background: var(--primary); }
+
+/* 23. ארבעת השלבים, עם מספר בעיגול */
+.steps { list-style: none; counter-reset: step; padding: 0; display: grid; gap: 16px;
+         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 20px; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 36px; height: 36px;
+                    border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; margin-bottom: 8px; }
+.steps strong { display: block; color: #14081c; }
+.steps span { color: var(--muted); }
+
+/* 24. מנויים: המנוי המשתלם מודגש עם רקע כהה */
+.pricing { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 760px; }
+.price-card { position: relative; padding: 28px; }
+.price-card .price { font-size: 2.6em; font-weight: 700; color: var(--primary); margin: 0; line-height: 1.1; }
+.price-card ul { padding-inline-start: 18px; }
+.price-card .badge { position: absolute; top: 16px; left: 16px; background: #fff; color: var(--primary); }
+.price-card.featured { background: #14081c; color: #fff; border-color: #14081c; }
+.price-card.featured h3, .price-card.featured .price { color: #fff; }
+.price-card.featured .muted { color: #cbb6d8; }
+.price-card.featured .btn-primary { background: #fff; color: var(--primary); border-color: #fff; }
+.muted { color: var(--muted); }
+
+/* 25. שעות ושאלות זו לצד זו, ובטלפון אחת מתחת לשנייה */
+.two-cols { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; }
+.table.hours td { text-align: right; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+          padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; color: #14081c; }
+details[open] summary { color: var(--primary); }
+details p { margin: 10px 0 0; color: var(--muted); }
+
+/* 26. קריאה לפעולה בסוף הדף */
+.final-cta { text-align: center; background: var(--primary); color: #fff; border-radius: 16px; padding: 48px 24px; }
+.final-cta h2 { color: #fff; margin-top: 0; }
+
+/* 27. תחתית: שלוש עמודות על רקע כהה */
+.site-footer { background: #14081c; color: #cbb6d8; padding: 32px 24px 20px; margin-top: 56px; border: 0; }
+.footer-cols { max-width: 1100px; margin: 0 auto; display: grid; gap: 24px;
+               grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.site-footer strong { color: #fff; display: block; margin-bottom: 6px; }
+.site-footer a { color: #fff; }
+.site-footer p { margin: 2px 0; }
+.footer-copy { max-width: 1100px; margin: 20px auto 0; padding-top: 12px; border-top: 1px solid #2e1a3b; font-size: 0.85em; }
+
+@media (max-width: 700px) {
+    .hero { padding: 36px 22px; }
+    .hero h1 { font-size: 2em; }
+    .hero-numbers { gap: 20px; }
+    .two-cols, .class-grid { grid-template-columns: 1fr; }
+    .section { margin: 40px 0; }
+}
+
+/* ===== האזור האישי של המתאמן והמנהל (משימה F4) ===== */
+
+/* 28. פתיחה כהה של האזור האישי: שלום, מידע, וכפתור לפעולה הבאה */
+.dash-hero {
+    background: linear-gradient(135deg, #14081c 0%, var(--primary-dark) 60%, var(--primary) 100%);
+    color: #fff; border-radius: 16px; padding: 32px 36px; margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px;
+}
+.dash-hero h1 { color: #fff; margin: 4px 0 6px; font-size: 2.1em; }
+.dash-hero .hero-actions { margin: 0; }
+.dash-next { margin: 0; color: #eee; max-width: 620px; }
+.dash-next strong { color: #fff; }
+
+/* 29. קוביות מצב: תווית קטנה, ערך גדול, וקישור לפעולה */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 0; }
+.tile-label { color: var(--muted); font-size: 0.9em; }
+.tile-value { font-size: 1.3em; color: #14081c; }
+.tile-link { margin-top: auto; padding-top: 6px; font-weight: 500; text-decoration: none; }
+.tile-click { text-decoration: none; color: inherit; transition: box-shadow 0.15s, transform 0.15s; }
+.tile-click:hover, .nav-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20, 8, 28, 0.12); }
+.level.big i { width: 14px; height: 14px; }
+
+/* 30. רשימת האימונים הקרובים: תאריך בריבוע סגול, ושם האימון לצידו */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.session-list { display: grid; gap: 10px; }
+.session { display: flex; align-items: center; gap: 16px; margin-bottom: 0; padding: 12px 16px; }
+.session-date { background: var(--primary-light); color: var(--primary); border-radius: var(--radius);
+                min-width: 64px; padding: 6px; text-align: center; line-height: 1.2; }
+.session-date strong { display: block; font-size: 1.25em; }
+.session-date span { font-size: 0.85em; }
+.session-info { display: flex; flex-direction: column; flex: 1; }
+.session-info strong { color: #14081c; }
+.session-info span { color: var(--muted); }
+
+/* 31. מצב ריק: הסבר קצר וכפתור לפעולה */
+.empty { text-align: center; padding: 32px 20px; }
+.empty strong { font-size: 1.15em; color: #14081c; }
+.empty p { color: var(--muted); }
+
+/* 32. כרטיס ניווט: כל הכרטיס לחיץ, עם חץ בפינה */
+.nav-card { display: flex; flex-direction: column; gap: 4px; position: relative; text-decoration: none;
+            color: inherit; transition: box-shadow 0.15s, transform 0.15s; padding-inline-end: 44px; }
+.nav-card strong { color: #14081c; font-size: 1.1em; }
+.nav-card span { color: var(--muted); }
+.nav-card em { position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+               font-style: normal; color: var(--primary); font-size: 1.3em; }
+
+@media (max-width: 700px) {
+    .dash-hero { padding: 24px 20px; }
+    .dash-hero h1 { font-size: 1.7em; }
+}
+
+/* ===== סגנון אחיד לכל הדפים (משימה F4) ===== */
+/* הסעיף הזה בא אחרון, ולכן הוא דורס את הסגנון הבסיסי של סעיפים 1–11. */
+
+/* 33. צבעים ופינות: שחור-סגול לכותרות, פינות עגולות יותר, קווים בהירים יותר */
+:root {
+    --ink: #14081c;
+    --radius: 12px;
+    --border: #e7e1ec;
+}
+h1, h2, h3 { color: var(--ink); }
+
+/* 34. כותרת הדף: גדולה, עם פס סגול קצר מתחת, והפסקה שאחריה באפור */
+main > h1:first-of-type {
+    font-size: 2.1em;
+    line-height: 1.2;
+    margin: 8px 0 6px;
+}
+main > h1:first-of-type::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 2px;
+    background: var(--primary);
+}
+main > h1:first-of-type + p { color: var(--muted); margin-top: 12px; }
+main h2 { margin-top: 36px; }
+
+/* 35. כרטיסים: צל רך */
+.card {
+    border-color: var(--border);
+    box-shadow: 0 2px 10px rgba(20, 8, 28, 0.05);
+}
+
+/* 36. כפתורים: מעט גדולים יותר, עם מעבר חלק */
+.btn {
+    padding: 9px 20px;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn-primary { box-shadow: 0 4px 12px rgba(91, 31, 122, 0.25); }
+.btn-primary:hover { color: #fff; }
+
+/* 37. טבלאות: מסגרת מעוגלת עם צל, כותרות בהירות ומודגשות */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(20, 8, 28, 0.05);
+}
+.table th {
+    background: #faf7fc;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.92em;
+}
+.table th, .table td { padding: 12px 14px; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: #fbf8fd; }
+
+/* 38. טפסים: שדות גבוהים ונוחים, עם טבעת סגולה בזמן הקלדה */
+.form {
+    border-color: var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: 0 2px 10px rgba(20, 8, 28, 0.05);
+}
+.form input, .form select, .form textarea {
+    padding: 11px 12px;
+    background: #fcfbfd;
+    border-color: var(--border);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form input:focus, .form select:focus, .form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background: #fff;
+}
+.form label { color: var(--ink); }
+
+/* 39. הודעות: פס צבעוני בצד */
+.alert { border-inline-start: 4px solid currentColor; }
+
+/* 40. דפי התחברות והרשמה: הטופס במרכז הדף */
+.auth { max-width: 460px; margin: 24px auto; }
+.auth h1 { text-align: center; }
+.auth h1::after { margin-inline: auto; }
+.auth .lead { text-align: center; color: var(--muted); }
+.auth .form { max-width: none; }
+.auth .form input { max-width: none; }
+.auth .form .btn { width: 100%; padding: 12px; margin-top: 20px; }
+.auth .switch { text-align: center; }
+
+/* 41. התחתית תמיד בתחתית המסך, גם בדף קצר */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; box-sizing: border-box; }
+
+/* 42. שדות שנמצאים מחוץ לטופס הגדול (חיפוש, מחיר בשורה של טבלה) מקבלים אותו מראה */
+.filters input, .inline-form input, .inline-form select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #fcfbfd;
+    font: inherit;
+}
+.filters input { min-width: 260px; }
+.inline-form input[type=number] { width: 110px; }
+.filters input:focus, .inline-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ===== מראה של אפליקציה באזורים הפנימיים (משימה F4) ===== */
+
+/* 43. כותרת עליונה קבועה למעלה, עם רקע לבן שקוף-מעט */
+.site-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 8px 24px;
+}
+.logo { height: 48px; }
+
+/* 44. המשתמשת המחוברת: עיגול עם האות הראשונה, שם ותפקיד */
+.user-chip { display: inline-flex; align-items: center; gap: 10px; line-height: 1.2; }
+.user-chip small { display: block; color: var(--muted); font-size: 0.8em; }
+.avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    background: var(--primary); color: #fff; font-weight: 700;
+}
+
+/* 45. מבנה האפליקציה: סרגל צד קבוע, והתוכן לידו */
+.app {
+    display: grid; grid-template-columns: 240px 1fr; gap: 28px;
+    max-width: 1320px; width: 100%; margin: 0 auto; padding: 24px; box-sizing: border-box;
+    flex: 1;
+}
+.app main { padding: 0; max-width: none; margin: 0; min-width: 0; }
+.site { flex: 1; display: flex; }
+.site main { flex: 1; }
+
+/* 46. סרגל הצד: קישורים עם אייקון, והדף הנוכחי מסומן בסגול */
+.sidebar {
+    position: sticky; top: 88px; align-self: start;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 10px; box-shadow: 0 2px 10px rgba(20, 8, 28, 0.05);
+}
+.side-title {
+    margin: 10px 12px 6px; font-size: 0.78em; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--muted);
+}
+.side-title:first-child { margin-top: 0; }
+.sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; margin: 2px 0; border-radius: 10px;
+    color: var(--ink); text-decoration: none; font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+}
+.sidebar a:hover { background: #faf7fc; color: var(--primary); }
+.sidebar a.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+.icon {
+    width: 20px; height: 20px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* 47. מספרים בטבלאות וקוביות ברוחב אחיד, כדי שיעמדו אחד מתחת לשני */
+.table td, .stat-number, .tile-value { font-variant-numeric: tabular-nums; }
+
+/* 48. בטלפון: סרגל הצד הופך לשורת לשוניות שנגללת הצידה מתחת לכותרת */
+@media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+    .sidebar {
+        position: static; display: flex; gap: 6px; overflow-x: auto;
+        padding: 8px; white-space: nowrap;
+    }
+    .side-title { display: none; }
+    .sidebar a { margin: 0; }
+    .user-chip small { display: none; }
+}
+
+/* ===== זהות חדשה: לוגו, דף בית עם תמונות (משימה F4) ===== */
+
+/* 49. הלוגו: סמל בריבוע שחור, ואחריו FIT בשחור ו-TAU בסגול */
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; direction: ltr; }
+.brand-mark { width: 40px; height: 40px; flex: none; }
+.brand-name {
+    font-weight: 800; font-size: 1.45em; letter-spacing: 0.14em; color: var(--ink); line-height: 1;
+}
+.brand-name b { color: var(--primary); font-weight: 800; }
+.brand-name small {
+    display: block; font-size: 0.42em; font-weight: 500; letter-spacing: 0.32em;
+    color: var(--muted); margin-top: 4px;
+}
+.site-footer .brand-name { color: #fff; }
+.site-footer .brand-name b { color: #c9a6e0; }
+
+/* 50. פתיחה חדשה: טקסט מצד אחד ותמונה גדולה מהצד השני */
+.hero2 {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center;
+    min-height: 560px; margin: 8px 0 24px;
+}
+.eyebrow {
+    display: inline-block; font-size: 0.8em; font-weight: 700; letter-spacing: 0.28em;
+    color: var(--primary); text-transform: uppercase; margin: 0 0 14px; direction: ltr;
+}
+.hero2 h1 {
+    font-size: 4.2em; line-height: 1.02; font-weight: 800; letter-spacing: -0.02em;
+    color: var(--ink); margin: 0 0 20px;
+}
+.hero2 h1::after { display: none; }
+.hero2 h1 em { font-style: normal; color: var(--primary); }
+.hero2 .lead { font-size: 1.15em; color: var(--muted); max-width: 500px; margin: 0 0 28px; }
+.hero2 .hero-actions { margin: 0 0 36px; }
+.hero2 .btn { padding: 13px 28px; font-size: 1.02em; }
+.btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-dark:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+.hero2 .hero-numbers { color: var(--muted); }
+.hero2 .hero-numbers strong { color: var(--ink); }
+
+/* התמונה: אם הקובץ חסר, רואים במקומו מעבר צבע סגול-שחור */
+.photo {
+    background-color: #2a1238;
+    background-image: linear-gradient(160deg, #14081c 0%, var(--primary) 120%);
+    background-size: cover; background-position: center;
+    border-radius: 24px; position: relative; overflow: hidden;
+}
+.hero2 .photo { height: 560px; }
+.photo-tag {
+    position: absolute; bottom: 20px; right: 20px; left: auto;
+    background: rgba(255, 255, 255, 0.94); color: var(--ink); border-radius: 14px;
+    padding: 12px 16px; font-size: 0.92em; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.photo-tag strong { display: block; }
+
+/* 51. כרטיסי האימונים עם תמונה ברקע, ושם האימון בלבן מעליה */
+.class-grid2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.class-photo {
+    min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 22px; color: #fff; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.class-photo::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20, 8, 28, 0) 25%, rgba(20, 8, 28, 0.88) 100%);
+}
+.class-photo > * { position: relative; }
+.class-photo:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(20, 8, 28, 0.22); }
+.class-photo h3 {
+    color: #fff; margin: 0 0 6px; font-size: 1.4em; font-weight: 800;
+    letter-spacing: 0.04em; text-transform: uppercase; direction: ltr; text-align: right;
+}
+.class-photo p { margin: 0 0 12px; color: #e9def0; font-size: 0.95em; }
+.class-photo .class-meta { color: #fff; }
+.class-photo .level i { background: rgba(255, 255, 255, 0.35); }
+.class-photo .level i.on { background: #fff; }
+
+/* 52. פס תמונות רחב באמצע הדף */
+.band { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin: 72px 0; }
+.band .photo { height: 420px; }
+.band h2 { font-size: 2.4em; line-height: 1.1; font-weight: 800; margin: 0 0 16px; }
+.band ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
+.band li { padding-inline-start: 34px; position: relative; }
+.band li::before {
+    content: "✓"; position: absolute; right: 0; top: 0;
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--primary-light); color: var(--primary); font-weight: 700; font-size: 0.85em;
+}
+.band li strong { display: block; color: var(--ink); }
+.band li span { color: var(--muted); }
+
+@media (max-width: 900px) {
+    .hero2, .band { grid-template-columns: 1fr; gap: 24px; min-height: 0; }
+    .hero2 h1 { font-size: 2.7em; }
+    .hero2 .photo { height: 320px; order: -1; }
+    .band .photo { height: 280px; }
+    .class-grid2 { grid-template-columns: 1fr; }
+    .class-photo { min-height: 240px; }
+}
+.final-cta { background: var(--ink); }
+
+/* 53. כל התמונות בשחור-לבן, עם מעט יותר ניגודיות */
+.photo[style] { filter: grayscale(1) contrast(1.08); }
