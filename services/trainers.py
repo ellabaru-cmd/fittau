@@ -7,6 +7,7 @@ class Trainer:
     """מאמן בסטודיו. מאמן לא נמחק לעולם: בהסרה נשמר לו removal_date."""
 
     def __init__(self, row):
+        """בונה מאמן משורה של הטבלה trainer."""
         self._id = row['id_number']
         self._full_name = row['full_name']
         self._phone = row['phone']
@@ -15,22 +16,27 @@ class Trainer:
 
     @property
     def id(self):
+        """תעודת הזהות, המפתח של הטבלה."""
         return self._id
 
     @property
     def full_name(self):
+        """השם המלא."""
         return self._full_name
 
     @property
     def phone(self):
+        """מספר הטלפון."""
         return self._phone
 
     @property
     def birth_date(self):
+        """תאריך הלידה."""
         return self._birth_date
 
     @property
     def removal_date(self):
+        """תאריך ההסרה מהסטודיו, או None למאמן שלא הוסר."""
         return self._removal_date
 
     @property
@@ -42,6 +48,7 @@ class Trainer:
 
     @classmethod
     def find_by_id(cls, id_number):
+        """המאמן עם תעודת הזהות הזו, או None."""
         with db_cursor() as cur:
             cur.execute('SELECT * FROM trainer WHERE id_number = %s', (id_number,))
             row = cur.fetchone()
@@ -101,6 +108,7 @@ class Trainer:
             return [f'אי אפשר להסיר את {self._full_name}: יש {len(future)} אימונים עתידיים בשיבוץ הזה, '
                     f'הראשון ב-{first["training_date"].strftime("%d.%m.%Y")}. '
                     'קודם צריך להחליף מאמן באימונים האלה.']
+        # כלל (הנחיות, "אימונים ולוח פעילות"): ההסרה לא מוחקת את המאמן: פרטיו ואימוניו נשמרים לדוחות, עם תאריך ההסרה.
         with db_cursor() as cur:
             cur.execute('UPDATE trainer SET removal_date = %s WHERE id_number = %s',
                         (clock.today(), self._id))
@@ -148,6 +156,7 @@ class Trainer:
                 cur.execute('INSERT INTO trainer_certification (trainer_id, type_name) '
                             'VALUES (%s, %s)', (self._id, type_name))
             for type_name in current - wanted:
+                # כלל (הנחיות, "אימונים ולוח פעילות"): אין להסיר הסמכה כל עוד המאמן משובץ לאימון מיוחד עתידי מאותו סוג.
                 blocking = self._future_trainings_of_type(type_name)
                 if blocking:
                     dates = ', '.join(f'{t["training_date"].strftime("%d.%m")} בשעה '

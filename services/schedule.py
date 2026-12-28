@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 import clock
 from db import db_cursor
 
+
 # הגבלות של סוג אימון מיוחד. אותם ערכים כמו ה-CHECK בסכמה,
 # כדי שהמשתמש יקבל הודעה ברורה במקום שגיאה של MySQL
 MIN_DIFFICULTY, MAX_DIFFICULTY = 1, 5
@@ -15,6 +16,7 @@ class SpecialType:
     """סוג של אימון מיוחד, למשל Reformer Pilates: דרגת קושי, מקסימום משתתפים ומחיר הרשמה."""
 
     def __init__(self, row):
+        """בונה סוג אימון משורה של special_training_type."""
         self._name = row['type_name']
         self._difficulty = row['difficulty']
         self._max_participants = row['max_participants']
@@ -22,28 +24,34 @@ class SpecialType:
 
     @property
     def name(self):
+        """שם הסוג, המפתח של הטבלה."""
         return self._name
 
     @property
     def difficulty(self):
+        """דרגת קושי, מספר שלם בין 1 ל-5."""
         return self._difficulty
 
     @property
     def max_participants(self):
+        """מספר המשתתפים המירבי באימון מהסוג הזה, בין 1 ל-20."""
         return self._max_participants
 
     @property
     def price(self):
+        """מחיר הרשמה בתשלום, אחרי שנגמרו ההרשמות החינמיות של החודש."""
         return self._price
 
     @classmethod
     def all(cls):
+        """כל הסוגים, לפי שם."""
         with db_cursor() as cur:
             cur.execute('SELECT * FROM special_training_type ORDER BY type_name')
             return [cls(row) for row in cur.fetchall()]
 
     @classmethod
     def find(cls, name):
+        """הסוג בשם הזה, או None."""
         with db_cursor() as cur:
             cur.execute('SELECT * FROM special_training_type WHERE type_name = %s', (name,))
             row = cur.fetchone()
@@ -92,6 +100,7 @@ class SpecialType:
 
     @staticmethod
     def create(values):
+        """מוסיפה סוג חדש מהערכים שעברו את validate."""
         with db_cursor() as cur:
             cur.execute('INSERT INTO special_training_type '
                         '(type_name, difficulty, max_participants, registration_price) '
@@ -166,12 +175,14 @@ def week_view(start):
 
 
 def find_slot(slot_id):
+    """מועד קבוע אחד מ-fixed_slot (יום, שעה וסוג אימון), או None."""
     with db_cursor() as cur:
         cur.execute('SELECT * FROM fixed_slot WHERE slot_id = %s', (slot_id,))
         return cur.fetchone()
 
 
 def training_exists(slot_id, training_date):
+    """האם כבר קיים אימון במועד הקבוע הזה בתאריך הזה."""
     with db_cursor() as cur:
         cur.execute('SELECT 1 FROM training WHERE slot_id = %s AND training_date = %s',
                     (slot_id, training_date))
@@ -206,18 +217,22 @@ def eligible_trainers(on_date, type_name=None):
 def create_training(slot_id, training_date, trainer_id, type_name, manager_id):
     """משבצת אימון חדש במועד קבוע ובתאריך מסוים. זורקת ScheduleError אם כלל נשבר."""
     slot = find_slot(slot_id)
+    # כלל (הנחיות, "אימונים ולוח פעילות"): אימון נקבע במועד קבוע, ולכן התאריך חייב להיות באותו יום בשבוע.
     if slot is None or slot['day_of_week'] != day_of_week(training_date):
         raise ScheduleError('המועד שנבחר לא מתאים לתאריך.')
     if datetime.combine(training_date, time()) + slot['start_time'] <= clock.now():
         raise ScheduleError('אי אפשר לשבץ אימון במועד שכבר עבר.')
+    # כלל (הנחיות, "אימונים ולוח פעילות"): בכל מועד קבוע יתקיים לכל היותר אימון אחד בכל תאריך.
     if training_exists(slot_id, training_date):
         raise ScheduleError('כבר קיים אימון במועד הזה.')
 
     if slot['training_kind'] == 'special':
+        # כלל (הנחיות, "אימונים ולוח פעילות"): לא ניתן לקבוע אימון מיוחד מסוג שאין לו לפחות מאמן מוסמך אחד.
         if type_name not in types_with_trainers(training_date):
             raise ScheduleError('יש לבחור סוג אימון מיוחד שיש לו מאמן מוסמך.')
     else:
         type_name = None  # באימון רגיל אין סוג
+    # כלל (הנחיות, "אימונים ולוח פעילות"): משבצים רק מאמן פעיל, ובאימון מיוחד רק מאמן מוסמך לסוג.
     if trainer_id not in {t['id_number'] for t in eligible_trainers(training_date, type_name)}:
         raise ScheduleError('המאמן שנבחר לא פעיל, או לא מוסמך לסוג האימון.')
 
@@ -256,6 +271,7 @@ def change_trainer(slot_id, training_date, trainer_id, manager_id):
     allowed = eligible_trainers(training_date, training['special_type_name'])
     if trainer_id not in {t['id_number'] for t in allowed}:
         raise ScheduleError('המאמן שנבחר לא פעיל, או לא מוסמך לסוג האימון.')
+    # כלל (הנחיות, "אימונים ולוח פעילות"): בהחלפת מאמן נשמר המנהל שהחליף, וההרשמות לא מתבטלות.
     with db_cursor() as cur:
         cur.execute('UPDATE training SET trainer_id = %s, assigned_by = %s '
                     'WHERE slot_id = %s AND training_date = %s',
@@ -272,6 +288,7 @@ def change_special_type(slot_id, training_date, type_name, trainer_id, manager_i
         raise ScheduleError('אי אפשר לשנות אימון שכבר התחיל או עבר.')
     if training['training_kind'] != 'special':
         raise ScheduleError('רק לאימון מיוחד יש סוג.')
+    # כלל (הנחיות, "אימונים ולוח פעילות"): שינוי סוג אימון מיוחד אפשרי רק כל עוד אין לו הרשמות פעילות.
     if training['registered'] > 0:
         raise ScheduleError(f'אי אפשר להחליף סוג: יש {training["registered"]} הרשמות פעילות לאימון.')
     if type_name not in types_with_trainers(training_date):
