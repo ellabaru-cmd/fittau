@@ -4,7 +4,7 @@ from db import db_cursor
 
 
 class Trainer:
-    """מאמן במכון. מאמן לא נמחק לעולם: בהסרה נשמר לו removal_date."""
+    """מאמן בסטודיו. מאמן לא נמחק לעולם: בהסרה נשמר לו removal_date."""
 
     def __init__(self, row):
         self._id = row['id_number']

@@ -1,12 +1,12 @@
 from flask import Flask, render_template
 
 import auth
-import clock
 import config
 import db
 import manager
 import manager_reports
 import trainee
+from services import home
 
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
@@ -28,8 +28,7 @@ def inject_current_user():
 @app.route('/')
 def index():
     """דף הבית של FITTAU."""
-    return render_template('index.html', now=clock.now())
-
+    return render_template('index.html', **home.page_data())
 
 if __name__ == '__main__':
     app.run(debug=True)

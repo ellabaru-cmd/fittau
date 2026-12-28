@@ -1,7 +1,9 @@
 {% extends 'layout.html' %}
 {% block title %}הרשמה · FITTAU{% endblock %}
 {% block content %}
-<h1>הרשמה למכון</h1>
+<div class="auth">
+<h1>הרשמה לסטודיו</h1>
+<p class="lead">כמה פרטים, ואחרי אישור של הצוות אפשר להתחיל להתאמן.</p>
 
 <form method="post" class="form">
     <label>שם מלא
@@ -31,8 +33,9 @@
     <label>סיסמה (לפחות 6 תווים)
         <input name="password" type="password" minlength="6" required>
     </label>
-    <button type="submit" class="btn">הרשמה</button>
+    <button type="submit" class="btn btn-primary">הרשמה</button>
 </form>
 
-<p>כבר רשומים? <a href="{{ url_for('auth.login') }}">להתחברות</a></p>
+<p class="switch">כבר רשומים? <a href="{{ url_for('auth.login') }}">להתחברות</a></p>
+</div>
 {% endblock %}

@@ -1,83 +1,105 @@
 {% extends 'layout.html' %}
 {% block title %}האזור שלי · FITTAU{% endblock %}
 {% block content %}
-<h1>שלום, {{ current_user.full_name }}</h1>
-<p>המצב שלך נכון ל-{{ today.strftime('%d.%m.%Y') }}.</p>
+{% set next = upcoming[0] if upcoming else None %}
 
-<div class="stats">
-    <div class="card">
-        <h3>מנוי</h3>
-        {% if status.purchase %}
-            <p><span class="badge badge-success">בתוקף</span></p>
-            <p>מנוי {{ status.purchase.plan_name }}, עד {{ status.purchase.last_day.strftime('%d.%m.%Y') }}.</p>
-            {% if status.covered_until > status.purchase.last_day %}
-                <p>ואחריו מנוי שכבר נרכש מראש: מכוסה עד {{ status.covered_until.strftime('%d.%m.%Y') }}.</p>
-            {% endif %}
+{# ---------- פתיחה: שלום, האימון הבא, והפעולה הבאה ---------- #}
+<section class="dash-hero">
+    <div>
+        <p class="hero-kicker">{{ today.strftime('%d.%m.%Y') }}</p>
+        <h1>שלום, {{ current_user.full_name.split()[0] }} 👋</h1>
+        {% if next %}
+            <p class="dash-next">
+                האימון הבא שלך: <strong>{{ next.special_type_name or 'אימון רגיל' }}</strong>,
+                יום {{ next.day_name }} {{ next.starts_at.strftime('%d.%m') }} בשעה {{ next.starts_at.strftime('%H:%M') }}, עם {{ next.trainer_name }}.
+            </p>
+        {% elif status.active %}
+            <p class="dash-next">אין לך אימונים קרובים. זה הזמן לבחור את הבא.</p>
         {% else %}
-            <p><span class="badge badge-error">אין מנוי בתוקף</span></p>
-            <p>כדי להירשם לאימונים צריך מנוי בתוקף.</p>
+            <p class="dash-next">עוד צעד קטן, ואפשר להתחיל להתאמן.</p>
         {% endif %}
-        <a class="btn btn-primary" href="{{ url_for('trainee.buy') }}">
-            {{ 'הארכת מנוי' if status.purchase else 'רכישת מנוי' }}
-        </a>
     </div>
-
-    <div class="card">
-        <h3>הצהרת בריאות</h3>
-        {% if status.health_signed %}
-            <p><span class="badge badge-success">חתומה</span></p>
-        {% else %}
-            <p><span class="badge badge-error">לא חתומה</span></p>
-            <p>בלי הצהרה חתומה אי אפשר להירשם לאימונים.</p>
-        {% endif %}
+    <div class="hero-actions">
         {% if not status.health_signed %}
-            <a class="btn btn-primary" href="{{ url_for('trainee.health') }}">לחתימה על ההצהרה</a>
+            <a class="btn btn-light" href="{{ url_for('trainee.health') }}">לחתימה על הצהרת הבריאות</a>
+        {% elif not status.purchase %}
+            <a class="btn btn-light" href="{{ url_for('trainee.buy') }}">לרכישת מנוי</a>
+        {% else %}
+            <a class="btn btn-light" href="{{ url_for('trainee.schedule') }}">להרשמה לאימון</a>
+        {% endif %}
+        <a class="btn btn-ghost" href="{{ url_for('trainee.my_trainings') }}">האימונים שלי</a>
+    </div>
+</section>
+
+{% if status.purchase and not status.health_signed %}
+    <div class="alert alert-error">יש לך מנוי, אבל אפשר להירשם לאימונים רק אחרי חתימה על הצהרת הבריאות.</div>
+{% endif %}
+
+{# ---------- שלוש קוביות מצב ---------- #}
+<div class="tiles">
+    <div class="card tile">
+        <span class="tile-label">מנוי</span>
+        {% if status.purchase %}
+            <strong class="tile-value">{{ status.purchase.plan_name }}</strong>
+            <span class="badge badge-success">בתוקף עד {{ status.covered_until.strftime('%d.%m.%Y') }}</span>
+            <a class="tile-link" href="{{ url_for('trainee.buy') }}">להארכת המנוי ←</a>
+        {% else %}
+            <strong class="tile-value">אין מנוי בתוקף</strong>
+            <span class="badge badge-error">צריך מנוי כדי להירשם</span>
+            <a class="tile-link" href="{{ url_for('trainee.buy') }}">לרכישת מנוי ←</a>
         {% endif %}
     </div>
 
-    <div class="card stat">
-        <div class="stat-number">{{ free_left }} / {{ free_total }}</div>
-        <div class="stat-label">אימונים מיוחדים ללא תשלום שנשארו החודש</div>
+    <div class="card tile">
+        <span class="tile-label">הצהרת בריאות</span>
+        {% if status.health_signed %}
+            <strong class="tile-value">חתומה</strong>
+            <span class="badge badge-success">הכל מוכן</span>
+        {% else %}
+            <strong class="tile-value">לא חתומה</strong>
+            <span class="badge badge-error">צריך לחתום לפני אימון</span>
+            <a class="tile-link" href="{{ url_for('trainee.health') }}">לחתימה ←</a>
+        {% endif %}
+    </div>
+
+    <div class="card tile">
+        <span class="tile-label">אימונים מיוחדים החודש</span>
+        <strong class="tile-value">{{ free_left }} מתוך {{ free_total }} בחינם</strong>
+        <span class="level big" title="נשארו {{ free_left }}">
+            {% for i in range(free_total) %}<i class="{{ 'on' if i < free_left }}"></i>{% endfor %}
+        </span>
+        {% if status.active %}<a class="tile-link" href="{{ url_for('trainee.schedule', kind='special') }}">לאימונים המיוחדים ←</a>{% endif %}
     </div>
 </div>
 
-{% if status.purchase and not status.health_signed %}
-    <div class="alert alert-error">יש לך מנוי, אבל הוא ייכנס לתוקף רק אחרי חתימה על הצהרת הבריאות.</div>
-{% endif %}
-
-<p>
-    {% if status.active %}
-        <a class="btn btn-primary" href="{{ url_for('trainee.schedule') }}">ללוח האימונים</a>
-    {% endif %}
-    <a class="btn" href="{{ url_for('trainee.my_trainings') }}">האימונים שלי</a>
-</p>
-
-<h2>האימונים הקרובים שלי</h2>
-{% if upcoming %}
-    <table class="table">
-        <thead>
-            <tr><th>תאריך</th><th>יום</th><th>שעה</th><th>אימון</th><th>מאמן</th></tr>
-        </thead>
-        <tbody>
-        {% for t in upcoming %}
-            <tr>
-                <td>{{ t.starts_at.strftime('%d.%m.%Y') }}</td>
-                <td>{{ t.day_name }}</td>
-                <td>{{ t.starts_at.strftime('%H:%M') }}</td>
-                <td>
-                    {% if t.special_type_name %}
-                        {{ t.special_type_name }}
-                        {% if t.is_paid %}<span class="badge">בתשלום</span>{% endif %}
-                    {% else %}
-                        אימון רגיל
-                    {% endif %}
-                </td>
-                <td>{{ t.trainer_name }}</td>
-            </tr>
+{# ---------- האימונים הקרובים ---------- #}
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">האימונים הקרובים שלי</h2>
+        {% if upcoming|length > 5 %}<a href="{{ url_for('trainee.my_trainings') }}">לכל {{ upcoming|length }} האימונים ←</a>{% endif %}
+    </div>
+    {% if upcoming %}
+        <div class="session-list">
+        {% for t in upcoming[:5] %}
+            <div class="card session">
+                <div class="session-date">
+                    <span>{{ t.day_name }}</span>
+                    <strong>{{ t.starts_at.strftime('%d.%m') }}</strong>
+                </div>
+                <div class="session-info">
+                    <strong>{{ t.special_type_name or 'אימון רגיל' }}</strong>
+                    <span>{{ t.starts_at.strftime('%H:%M') }} · עם {{ t.trainer_name }}</span>
+                </div>
+                {% if t.is_paid %}<span class="badge">בתשלום</span>{% endif %}
+            </div>
         {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>אין לך הרשמות לאימונים קרובים.</p>
-{% endif %}
+        </div>
+    {% else %}
+        <div class="card empty">
+            <strong>עוד לא נרשמת לאימונים</strong>
+            <p>בלוח יש אימונים לשבועיים הקרובים. בוחרים, לוחצים "הרשמה", וזהו.</p>
+            {% if status.active %}<a class="btn btn-primary" href="{{ url_for('trainee.schedule') }}">ללוח האימונים</a>{% endif %}
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

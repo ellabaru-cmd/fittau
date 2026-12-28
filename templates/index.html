@@ -1,9 +1,149 @@
 {% extends 'layout.html' %}
 
-{% block title %}FITTAU – דף הבית{% endblock %}
+{% block title %}FITTAU · סטודיו לאימונים בוטיק{% endblock %}
 
 {% block content %}
-    <h1>ברוכות הבאות ל-FITTAU</h1>
-    <p>השלד של האתר עובד.</p>
-    <p>השעה בשרת (שעון ישראל): {{ now.strftime('%d.%m.%Y %H:%M') }}</p>
+{# ---------- 1. פתיחה: טקסט ותמונה גדולה ---------- #}
+<section class="hero2">
+    <div>
+        <p class="eyebrow">Pilates · Yoga · Strength</p>
+        <h1>זזים, נושמים,<br><em>מתחזקים.</em></h1>
+        <p class="lead">
+            סטודיו בוטיק בקמפוס, עם {{ types|length }} סוגי אימונים בקבוצות קטנות ומאמנים שמכירים אותך בשם.
+            מנוי אחד, והרשמה לאימון בשתי לחיצות.
+        </p>
+        <div class="hero-actions">
+            {% if current_user %}
+                <a class="btn btn-dark" href="{{ current_user.home_url() }}">לאזור שלי</a>
+            {% else %}
+                <a class="btn btn-dark" href="{{ url_for('auth.register') }}">להצטרפות</a>
+                <a class="btn" href="#classes">לכל האימונים</a>
+            {% endif %}
+        </div>
+        <ul class="hero-numbers">
+            <li><strong>{{ numbers.per_week }}</strong> אימונים בשבוע</li>
+            <li><strong>{{ types|length }}</strong> סוגי אימונים</li>
+            <li><strong>{{ numbers.trainers }}</strong> מאמנים מוסמכים</li>
+        </ul>
+    </div>
+    <div class="photo" {% if hero_image %}style="background-image: url('{{ hero_image }}')"{% endif %}>
+        <div class="photo-tag"><strong>עד 10 משתתפים</strong>ב-Reformer Pilates, כדי שכל אחד יקבל תשומת לב</div>
+    </div>
+</section>
+
+{# ---------- 2. האימונים, עם תמונה לכל אימון ---------- #}
+<section class="section" id="classes">
+    <p class="eyebrow">Our classes</p>
+    <h2 class="section-title">האימונים שלנו</h2>
+    <p class="section-sub">
+        האימונים הרגילים כלולים במנוי (עד {{ weekly_limit }} בשבוע).
+        באימונים המיוחדים {{ free_specials }} בכל חודש עלינו, ואחר כך מחיר קבוע לאימון.
+    </p>
+    <div class="class-grid2">
+        {% for t in types %}
+        <article class="photo class-photo" {% if t.image %}style="background-image: url('{{ t.image }}')"{% endif %}>
+            <h3>{{ t.type_name }}</h3>
+            <p>{{ t.description }}</p>
+            <div class="class-meta">
+                <span class="level" title="דרגת קושי {{ t.difficulty }} מתוך 5">
+                    {% for i in range(1, 6) %}<i class="{{ 'on' if i <= t.difficulty }}"></i>{% endfor %}
+                </span>
+                <span>עד {{ t.max_participants }} משתתפים</span>
+                <span>{{ '%g'|format(t.registration_price) }} ₪</span>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- 3. למה FITTAU, עם תמונה של הסטודיו ---------- #}
+<section class="band">
+    <div class="photo" {% if studio_image %}style="background-image: url('{{ studio_image }}')"{% endif %}></div>
+    <div>
+        <p class="eyebrow">Why FITTAU</p>
+        <h2>אימון שמחכים לו, במקום שבא לחזור אליו.</h2>
+        <ul>
+            <li><strong>קבוצות קטנות</strong><span>מספר מקומות מוגבל בכל אימון מיוחד, כדי שהמאמן יראה כל אחד ואחת.</span></li>
+            <li><strong>מתאים לכל רמה</strong><span>דרגת קושי מ-1 עד 5 לכל אימון, אז קל לבחור איפה להתחיל.</span></li>
+            <li><strong>הכל אונליין</strong><span>לוח של {{ window_days }} יום קדימה, הרשמה בלחיצה, וביטול עד תחילת האימון.</span></li>
+        </ul>
+    </div>
+</section>
+
+{# ---------- 5. איך מתחילים ---------- #}
+<section class="section">
+    <p class="eyebrow">How it works</p>
+    <h2 class="section-title">איך מתחילים?</h2>
+    <ol class="steps">
+        <li><strong>נרשמים באתר</strong><span>ממלאים פרטים, ולוקח פחות מדקה.</span></li>
+        <li><strong>מקבלים אישור</strong><span>הצוות שלנו מאשר את החשבון.</span></li>
+        <li><strong>הצהרת בריאות ומנוי</strong><span>חותמים בלחיצה ובוחרים מנוי חודשי או שנתי.</span></li>
+        <li><strong>נרשמים לאימון</strong><span>בוחרים מהלוח, ונפגשים בסטודיו.</span></li>
+    </ol>
+</section>
+
+{# ---------- 6. מנויים ---------- #}
+<section class="section" id="pricing">
+    <p class="eyebrow">Membership</p>
+    <h2 class="section-title">מנויים</h2>
+    <p class="section-sub">מחיר אחד, בלי דמי רישום. מנוי חדש מתחיל כשהקודם נגמר.</p>
+    <div class="grid pricing">
+        {% for p in plans %}
+        <div class="card price-card {{ 'featured' if loop.last }}">
+            {% if loop.last %}<span class="badge">הכי משתלם</span>{% endif %}
+            <h3>{{ p.plan_name }}</h3>
+            <p class="price">{{ '%g'|format(p.price) }} ₪</p>
+            <p class="muted">ל-{{ p.duration_months }} {{ 'חודש' if p.duration_months == 1 else 'חודשים' }}
+                {% if p.duration_months > 1 %}· {{ '%g'|format((p.price / p.duration_months)|round(0)) }} ₪ לחודש{% endif %}</p>
+            <ul>
+                <li>עד {{ weekly_limit }} אימונים רגילים בשבוע</li>
+                <li>{{ free_specials }} אימונים מיוחדים בחודש בלי תשלום</li>
+                <li>הרשמה וביטול אונליין</li>
+            </ul>
+            <a class="btn {{ 'btn-primary' if loop.last }}" href="{{ url_for('auth.register') if not current_user else current_user.home_url() }}">לבחירת המנוי</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- 7. שעות ושאלות ---------- #}
+<section class="section two-cols">
+    <div id="hours">
+        <h2 class="section-title">שעות פעילות</h2>
+        <table class="table hours">
+            <tbody>
+            {% for h in hours %}
+                <tr><td>{{ h.day }}</td><td>{% if h.hours %}<span dir="ltr">{{ h.hours }}</span>{% else %}סגור{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div id="faq">
+        <h2 class="section-title">שאלות נפוצות</h2>
+        <details>
+            <summary>מתחילים מאפס. זה מתאים?</summary>
+            <p>בהחלט. כדאי להתחיל באימונים רגילים או בסוגים עם דרגת קושי 1–2, כמו Vinyasa Yoga או Mobility.</p>
+        </details>
+        <details>
+            <summary>אפשר לבטל הרשמה לאימון?</summary>
+            <p>כן, באזור האישי, עד שהאימון מתחיל. אימון מיוחד ששולם לא מוחזר, ולאימון שבוטל אי אפשר להירשם שוב.</p>
+        </details>
+        <details>
+            <summary>למה צריך לחכות לאישור?</summary>
+            <p>הצוות מאשר כל חשבון חדש לפני האימון הראשון. מיד אחרי האישור אפשר להתחבר ולקנות מנוי.</p>
+        </details>
+        <details>
+            <summary>מה ההבדל בין מנוי חודשי לשנתי?</summary>
+            <p>ההטבות זהות. בשנתי משלמים פעם אחת ויוצא זול יותר לחודש.</p>
+        </details>
+    </div>
+</section>
+
+{# ---------- 8. סיום ---------- #}
+{% if not current_user %}
+<section class="final-cta">
+    <h2>אימון אחד, ותרגישו את ההבדל.</h2>
+    <a class="btn btn-light" href="{{ url_for('auth.register') }}">להצטרפות ל-FITTAU</a>
+</section>
+{% endif %}
 {% endblock %}

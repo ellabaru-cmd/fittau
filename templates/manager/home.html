@@ -1,60 +1,70 @@
 {% extends 'layout.html' %}
 {% block title %}ניהול – FITTAU{% endblock %}
 {% block content %}
-<h1>שלום, {{ current_user.full_name }}</h1>
-<p>מצב המכון נכון ל-{{ today.strftime('%d.%m.%Y') }}.</p>
+{# ---------- פתיחה ---------- #}
+<section class="dash-hero">
+    <div>
+        <p class="hero-kicker">{{ today.strftime('%d.%m.%Y') }} · אזור ניהול</p>
+        <h1>שלום, {{ current_user.full_name.split()[0] }} 👋</h1>
+        {% if counts.pending %}
+            <p class="dash-next"><strong>{{ counts.pending }}</strong> מתאמנים חדשים מחכים לאישור שלך.</p>
+        {% else %}
+            <p class="dash-next">אין מתאמנים שמחכים לאישור. הכל מעודכן.</p>
+        {% endif %}
+    </div>
+    <div class="hero-actions">
+        {% if counts.pending %}<a class="btn btn-light" href="{{ url_for('manager.pending') }}">לאישור מתאמנים</a>{% endif %}
+        <a class="btn {{ 'btn-ghost' if counts.pending else 'btn-light' }}" href="{{ url_for('manager.schedule') }}">ללוח האימונים</a>
+    </div>
+</section>
 
-<div class="stats">
-    <div class="card stat">
-        <div class="stat-number">{{ counts.pending }}</div>
-        <div class="stat-label">מתאמנים מחכים לאישור</div>
-    </div>
-    <div class="card stat">
-        <div class="stat-number">{{ counts.trainings_today }}</div>
-        <div class="stat-label">אימונים היום</div>
-    </div>
-    <div class="card stat">
-        <div class="stat-number">{{ counts.active_trainers }}</div>
-        <div class="stat-label">מאמנים פעילים</div>
-    </div>
+{# ---------- מונים ---------- #}
+<div class="tiles">
+    <a class="card tile tile-click" href="{{ url_for('manager.pending') }}">
+        <span class="tile-label">מחכים לאישור</span>
+        <strong class="stat-number">{{ counts.pending }}</strong>
+    </a>
+    <a class="card tile tile-click" href="{{ url_for('manager.schedule') }}">
+        <span class="tile-label">אימונים היום</span>
+        <strong class="stat-number">{{ counts.trainings_today }}</strong>
+    </a>
+    <a class="card tile tile-click" href="{{ url_for('manager.trainers') }}">
+        <span class="tile-label">מאמנים פעילים</span>
+        <strong class="stat-number">{{ counts.active_trainers }}</strong>
+    </a>
 </div>
 
-<h2>אזורי ניהול</h2>
-<div class="stats">
-    <div class="card">
-        <h3>דוחות ניהוליים</h3>
-        <p>תפוסה, הכנסות, פעילות מאמנים ועוד.</p>
-        <a class="btn btn-primary" href="{{ url_for('reports.index') }}">לדוחות</a>
+{# ---------- אזורי ניהול, בקבוצות ---------- #}
+<section class="section">
+    <h2 class="section-title">פעילות שוטפת</h2>
+    <div class="grid">
+        <a class="card nav-card" href="{{ url_for('manager.schedule') }}">
+            <strong>לוח אימונים</strong><span>הלוח השבועי, שיבוץ אימונים והחלפת מאמן או סוג.</span><em>←</em>
+        </a>
+        <a class="card nav-card" href="{{ url_for('manager.pending') }}">
+            <strong>אישור מתאמנים</strong><span>מתאמנים חדשים שמחכים לאישור.</span><em>←</em>
+        </a>
+        <a class="card nav-card" href="{{ url_for('manager.trainees') }}">
+            <strong>מתאמנים</strong><span>חיפוש, ופרטים מלאים: מנויים, הרשמות וביטולים.</span><em>←</em>
+        </a>
     </div>
-    <div class="card">
-        <h3>לוח אימונים</h3>
-        <p>צפייה בלוח השבועי ושיבוץ אימונים במועדים ריקים.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.schedule') }}">ללוח האימונים</a>
+</section>
+
+<section class="section">
+    <h2 class="section-title">ניהול הסטודיו</h2>
+    <div class="grid">
+        <a class="card nav-card" href="{{ url_for('manager.trainers') }}">
+            <strong>מאמנים</strong><span>הוספה, עדכון והסרה של מאמנים, והסמכות.</span><em>←</em>
+        </a>
+        <a class="card nav-card" href="{{ url_for('manager.types') }}">
+            <strong>סוגי אימונים מיוחדים</strong><span>דרגת קושי, מספר משתתפים מקסימלי ומחיר.</span><em>←</em>
+        </a>
+        <a class="card nav-card" href="{{ url_for('manager.plans') }}">
+            <strong>מחירי מנויים</strong><span>עדכון המחיר של כל תוכנית מנוי.</span><em>←</em>
+        </a>
+        <a class="card nav-card" href="{{ url_for('reports.index') }}">
+            <strong>דוחות ניהוליים</strong><span>תפוסה, הכנסות, פעילות מאמנים ועוד.</span><em>←</em>
+        </a>
     </div>
-    <div class="card">
-        <h3>מאמנים</h3>
-        <p>הוספה, עדכון והסרה של מאמנים, והסמכות.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.trainers') }}">למאמנים</a>
-    </div>
-    <div class="card">
-        <h3>סוגי אימונים מיוחדים</h3>
-        <p>דרגת קושי, מספר משתתפים מקסימלי ומחיר.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.types') }}">לסוגי האימונים</a>
-    </div>
-    <div class="card">
-        <h3>אישור מתאמנים</h3>
-        <p>מתאמנים חדשים שמחכים לאישור.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.pending') }}">לרשימת הממתינים</a>
-    </div>
-    <div class="card">
-        <h3>מתאמנים</h3>
-        <p>חיפוש מתאמנים, ופרטים מלאים: מנויים, הרשמות וביטולים.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.trainees') }}">לרשימת המתאמנים</a>
-    </div>
-    <div class="card">
-        <h3>מחירי מנויים</h3>
-        <p>עדכון המחיר של כל תוכנית מנוי.</p>
-        <a class="btn btn-primary" href="{{ url_for('manager.plans') }}">למחירי המנויים</a>
-    </div>
-</div>
+</section>
 {% endblock %}
