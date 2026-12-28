@@ -18,6 +18,7 @@ def active_subscription_required(view):
 
     בא אחרי @trainee_required, ולכן כאן כבר ידוע שהמשתמש מחובר כמתאמן.
     """
+
     @wraps(view)
     def wrapper(*args, **kwargs):
         status = subscriptions.subscription_status(get_current_user())
@@ -28,6 +29,7 @@ def active_subscription_required(view):
             flash('לוח האימונים פתוח רק למנויים. אפשר לרכוש מנוי כאן.', 'error')
             return redirect(url_for('trainee.buy'))
         return view(*args, **kwargs)
+
     return wrapper
 
 

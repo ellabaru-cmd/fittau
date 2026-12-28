@@ -5,7 +5,6 @@ from decimal import Decimal, InvalidOperation
 import clock
 from db import db_cursor
 
-
 # הגבלות של סוג אימון מיוחד. אותם ערכים כמו ה-CHECK בסכמה,
 # כדי שהמשתמש יקבל הודעה ברורה במקום שגיאה של MySQL
 MIN_DIFFICULTY, MAX_DIFFICULTY = 1, 5
@@ -111,7 +110,6 @@ class SpecialType:
                         'WHERE type_name = %s',
                         (values['difficulty'], values['max_participants'],
                          values['registration_price'], self._name))
-
 
 
 # ---------------------------------------------------------------------
@@ -227,7 +225,6 @@ def create_training(slot_id, training_date, trainer_id, type_name, manager_id):
         cur.execute('INSERT INTO training (slot_id, training_date, trainer_id, assigned_by, '
                     'special_type_name) VALUES (%s, %s, %s, %s, %s)',
                     (slot_id, training_date, trainer_id, manager_id, type_name))
-
 
 
 # ---------------------------------------------------------------------

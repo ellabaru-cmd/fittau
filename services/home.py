@@ -46,7 +46,7 @@ def photo(filename):
     """הכתובת של תמונה מ-static/img/photos, או None אם הקובץ עוד לא נוסף."""
     if not filename:
         return None
-    path = os.path.join(current_app.static_folder, 'img', 'photos', filename)
+    path = os.path.join(str(current_app.static_folder), 'img', 'photos', filename)
     if not os.path.exists(path):
         return None
     return url_for('static', filename=f'img/photos/{filename}')

@@ -30,5 +30,6 @@ def index():
     """דף הבית של FITTAU."""
     return render_template('index.html', **home.page_data())
 
+
 if __name__ == '__main__':
     app.run(debug=True)
