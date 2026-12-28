@@ -21,6 +21,7 @@ def trainee_view(trainee_id, kind=None):
     והמצב של המתאמן: 'active' (רשומה), 'cancelled' (ביטלה) או None.
     kind: 'regular' או 'special' לסינון. כל ערך אחר = בלי סינון.
     """
+    # כלל (הנחיות, "אימונים ולוח פעילות"): למתאמן מוצגים רק אימונים שנקבעו ונמצאים בחלון ההרשמה.
     now = clock.now()
     params = [config.MAX_REGULAR_PARTICIPANTS, trainee_id, now, window_end(now)]
     kind_filter = ''

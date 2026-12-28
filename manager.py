@@ -14,8 +14,6 @@ from services.schedule import SpecialType
 from services.subscriptions import plans as all_plans
 from services.trainers import Trainer
 
-
-
 bp = Blueprint('manager', __name__, url_prefix='/manager')
 
 
@@ -28,8 +26,7 @@ def _dashboard_counts():
     with db_cursor() as cur:
         # מתאמנים שנרשמו ועוד מחכים לאישור של מנהל
         cur.execute('SELECT COUNT(*) AS n FROM trainee WHERE is_approved = 0')
-        pending = cur.fetchone()['n']
-
+        pending_count = cur.fetchone()['n']
         # אימונים שמתקיימים היום
         cur.execute('SELECT COUNT(*) AS n FROM training WHERE training_date = %s', (today,))
         trainings_today = cur.fetchone()['n']
@@ -40,7 +37,7 @@ def _dashboard_counts():
         active_trainers = cur.fetchone()['n']
 
     return {
-        'pending': pending,
+        'pending': pending_count,
         'trainings_today': trainings_today,
         'active_trainers': active_trainers,
     }
@@ -143,7 +140,6 @@ def remove_trainer(trainer_id):
     return redirect(url_for('manager.trainers'))
 
 
-
 # ---------------------------------------------------------------------
 # D4: הסמכות של מאמנים
 # ---------------------------------------------------------------------
@@ -209,7 +205,6 @@ def types(type_name=None):
     return redirect(url_for('manager.types'))
 
 
-
 # ---------------------------------------------------------------------
 # D2: אישור מתאמנים
 # ---------------------------------------------------------------------
@@ -230,7 +225,6 @@ def approve_trainee(trainee_id):
     else:
         flash('המתאמן לא נמצא ברשימת הממתינים. ייתכן שכבר אושר.', 'error')
     return redirect(url_for('manager.pending'))
-
 
 
 # ---------------------------------------------------------------------
@@ -290,7 +284,6 @@ def new_training():
                   if not is_special or type_name else []))
 
 
-
 # ---------------------------------------------------------------------
 # D7: החלפת מאמן או סוג
 # ---------------------------------------------------------------------
@@ -331,7 +324,6 @@ def edit_training(slot_id, training_date):
         can_change_type=can_change_type,
         types=schedule_service.types_with_trainers(day) if can_change_type else [],
         trainers=schedule_service.eligible_trainers(day, type_name))
-
 
 
 # ---------------------------------------------------------------------

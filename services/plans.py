@@ -26,6 +26,7 @@ def parse_price(text):
 
 def update_price(plan_name, price):
     """מעדכנת מחיר של תוכנית אחת. מחזירה False אם אין תוכנית בשם הזה."""
+    # כלל (הנחיות, "רקע"): מנהל קובע ומעדכן את המחיר. שינוי מחיר לא משפיע על תשלומים שכבר בוצעו.
     with db_cursor() as cur:
         cur.execute('SELECT 1 FROM subscription_plan WHERE plan_name = %s', (plan_name,))
         if cur.fetchone() is None:

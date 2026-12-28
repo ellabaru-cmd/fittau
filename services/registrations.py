@@ -16,6 +16,7 @@ class PaymentRequired(Exception):
     """המכסה החינמית לאימונים מיוחדים בחודש נגמרה: צריך אישור תשלום (C6)."""
 
     def __init__(self, training):
+        """training: פרטי האימון, כדי שמסך האישור יוכל להציג את המחיר."""
         super().__init__('ההרשמה לאימון הזה בתשלום.')
         self.training = training
 
@@ -110,6 +111,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
             raise BusinessRuleError('האימון לא נמצא.')
 
         # 1-2. מנוי בתוקף והצהרה חתומה
+        # כלל (הנחיות, "רקע"): רק בעל מנוי בתוקף מבצע פעולות שקשורות לאימונים.
         status = subscription_status(trainee)
         if not status['purchase']:
             raise BusinessRuleError('אין לך מנוי בתוקף.')
@@ -117,12 +119,14 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
             raise BusinessRuleError('צריך לחתום על הצהרת הבריאות לפני ההרשמה.')
 
         # 3-4. חלון של 14 יום, והאימון עוד לא התחיל
+        # כלל (הנחיות, "אימונים ולוח פעילות"): ההרשמה פתוחה בחלון ההרשמה (14 יום) ועד מועד תחילת האימון.
         if training['starts_at'] <= now:
             raise BusinessRuleError('האימון כבר התחיל, ואי אפשר להירשם אליו.')
         if training['starts_at'] > window_end(now):
             raise BusinessRuleError(f'אפשר להירשם רק לאימונים ב-{config.WINDOW_DAYS} הימים הקרובים.')
 
         # 5. לא רשומה כבר, ולא ביטלה בעבר
+        # כלל (הנחיות, "אימונים ולוח פעילות"): לאחר ביטול הרשמה לאימון, אי אפשר להירשם אליו מחדש.
         cur.execute("""
             SELECT status FROM registration
             WHERE trainee_id = %s AND slot_id = %s AND training_date = %s
@@ -134,6 +138,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
             raise BusinessRuleError('ביטלת את ההרשמה לאימון הזה, ולא ניתן להירשם אליו שוב.')
 
         # 6. מקום פנוי
+        # כלל (הנחיות, "אימונים ולוח פעילות"): עד 20 משתתפים ברגיל, ועד המקסימום של הסוג במיוחד (הרשמות פעילות).
         cur.execute("""
             SELECT COUNT(*) AS n FROM registration
             WHERE slot_id = %s AND training_date = %s AND status = 'active'
@@ -144,6 +149,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
         # 7. אימון רגיל: מכסה שבועית. אימון מיוחד: חינם או בתשלום.
         is_paid, amount = False, 0
         if training['training_kind'] == 'regular':
+            # כלל (הנחיות, "אימונים ולוח פעילות"): עד 3 הרשמות פעילות לאימונים רגילים בשבוע ראשון-שבת, לפי תאריך האימון.
             start = week_start(training['training_date'])
             cur.execute("""
                 SELECT COUNT(*) AS n
@@ -157,6 +163,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
                 raise BusinessRuleError(
                     f'הגעת למכסה של {config.WEEKLY_REGULAR_LIMIT} אימונים רגילים '
                     f'בשבוע של {start.strftime("%d.%m")}.')
+        # כלל (הנחיות, "אימונים ולוח פעילות"): 2 הרשמות חינם למיוחד בחודש של האימון, ואחר כך תשלום באישור.
         elif free_specials_used(trainee.id, training['training_date']) >= config.FREE_SPECIAL_PER_MONTH:
             if not confirm_paid:
                 raise PaymentRequired(training)
@@ -236,6 +243,8 @@ def cancel(trainee_id, slot_id, training_date):
             raise BusinessRuleError('ההרשמה הזו כבר בוטלה.')
         if reg['starts_at'] <= now:
             raise BusinessRuleError('אפשר לבטל רק לפני תחילת האימון.')
+
+        # כלל (הנחיות, "אימונים ולוח פעילות"): ביטול לא מוחק את ההרשמה ולא מחזיר תשלום. השורה נשמרת לדוחות.
 
         cur.execute("""
             UPDATE registration SET status = 'cancelled', cancelled_at = %s

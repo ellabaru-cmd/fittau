@@ -42,6 +42,7 @@ def login_required(role):
     - לא מחובר בכלל: הפניה להתחברות.
     - מחובר בתפקיד אחר (למשל מתאמן בדף מנהל): שגיאה 403.
     """
+
     def decorator(view):
         @wraps(view)  # שומר את שם הפונקציה המקורית, ש-url_for צריך
         def wrapper(*args, **kwargs):
@@ -52,7 +53,9 @@ def login_required(role):
             if user.role != role:
                 abort(403)
             return view(*args, **kwargs)
+
         return wrapper
+
     return decorator
 
 

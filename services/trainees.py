@@ -14,6 +14,7 @@ def pending():
 
 def approve(trainee_id):
     """מאשרת מתאמן ממתין. מחזירה את שמו, או None אם אין מתאמן ממתין עם תעודת הזהות הזו."""
+    # כלל (הנחיות, "רקע"): רק אחרי שמנהל אישר את המתאמן הוא יכול לרכוש מנוי. אין צורך לתעד מי אישר.
     with db_cursor() as cur:
         cur.execute('SELECT full_name FROM trainee WHERE id_number = %s AND is_approved = 0',
                     (trainee_id,))
@@ -22,7 +23,6 @@ def approve(trainee_id):
             return None
         cur.execute('UPDATE trainee SET is_approved = 1 WHERE id_number = %s', (trainee_id,))
     return row['full_name']
-
 
 
 # ---------------------------------------------------------------------

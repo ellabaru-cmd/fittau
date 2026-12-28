@@ -40,6 +40,7 @@ def subscription_status(trainee):
     מחזירה dict: active (bool), purchase (או None), health_signed (bool),
     ו-covered_until: היום האחרון שמכוסה, כולל מנויים שנרכשו מראש ברצף.
     """
+    # כלל (הנחיות, "רקע"): מנוי בתוקף = הצהרת בריאות חתומה + תשלום שמכסה את התקופה הנוכחית.
     purchase = current_purchase(trainee.id)
     covered_until = next_start_date(trainee.id) - timedelta(days=1) if purchase else None
     return {
@@ -62,6 +63,7 @@ def plans():
 
 
 def find_plan(plan_name):
+    """תוכנית מנוי אחת (שם, משך בחודשים ומחיר), או None."""
     with db_cursor() as cur:
         cur.execute('SELECT plan_name, duration_months, price '
                     'FROM subscription_plan WHERE plan_name = %s', (plan_name,))
@@ -73,6 +75,7 @@ def next_start_date(trainee_id):
 
     כך מנוי שנרכש מראש לא "מבזבז" ימים שכבר שולמו.
     """
+    # כלל (הנחיות, "רקע"): בלי מנוי שטרם הסתיים, המנוי מתחיל ביום הרכישה. אחרת, ביום שאחרי סוף התקופה האחרונה.
     today = clock.today()
     with db_cursor() as cur:
         # end_date הוא היום הראשון שכבר לא מכוסה, כלומר היום שאחרי סוף המנוי
@@ -110,11 +113,13 @@ def purchase(trainee, plan_name):
 
     amount_paid נשמר לפי המחיר של היום, כך ששינוי מחיר עתידי (D8) לא משנה רכישות קודמות.
     """
+    # כלל (הנחיות, "רקע"): רק מתאמן שמנהל אישר יכול לרכוש מנוי.
     if not trainee.is_approved:
         raise ValueError('רק מתאמן שאושר יכול לרכוש מנוי.')
     q = quote(trainee.id, plan_name)
     if q is None:
         raise ValueError('תוכנית המנוי לא קיימת.')
+    # כלל (הנחיות, "רקע"): לכל רכישה נשמרים סוג המנוי, מועד הרכישה והסכום ששולם בפועל.
     with db_cursor() as cur:
         cur.execute("""
             INSERT INTO subscription_purchase
