@@ -127,16 +127,16 @@ def trainer_form(trainer_id=None):
 @bp.route('/trainers/<trainer_id>/remove', methods=['POST'])
 @manager_required
 def remove_trainer(trainer_id):
-    """הסרת מאמן מהיום, אם הוא לא משובץ לאימונים עתידיים."""
+    """הסרת מאמן מהיום. אימונים עתידיים שכבר שובצו לו מתקיימים כמתוכנן."""
     trainer = Trainer.find_by_id(trainer_id)
     if trainer is None:
         abort(404)
-    errors = trainer.remove()
-    if errors:
-        for message in errors:
-            flash(message, 'error')
-    else:
-        flash(f'ההסרה בוצעה: {trainer.full_name} כבר לא ברשימת המאמנים הפעילים.', 'success')
+    future = trainer.remove()
+    message = f'ההסרה בוצעה: {trainer.full_name} כבר לא ברשימת המאמנים הפעילים.'
+    if future:
+        message += (f' מספר האימונים העתידיים שכבר שובצו: {len(future)}. הם יתקיימו כמתוכנן, '
+                    'ואפשר להחליף בהם מאמן בלוח האימונים.')
+    flash(message, 'success')
     return redirect(url_for('manager.trainers'))
 
 
