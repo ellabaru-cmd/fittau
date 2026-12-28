@@ -13,7 +13,7 @@ MIN_PARTICIPANTS, MAX_PARTICIPANTS = 1, 20
 
 
 class SpecialType:
-    """סוג של אימון מיוחד, למשל TRX: דרגת קושי, מקסימום משתתפים ומחיר הרשמה."""
+    """סוג של אימון מיוחד, למשל Reformer Pilates: דרגת קושי, מקסימום משתתפים ומחיר הרשמה."""
 
     def __init__(self, row):
         self._name = row['type_name']
