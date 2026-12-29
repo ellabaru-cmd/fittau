@@ -11,7 +11,7 @@
         {% if next %}
             <p class="dash-next">
                 האימון הבא שלך: <strong>{{ next.special_type_name or 'אימון רגיל' }}</strong>,
-                יום {{ next.day_name }} {{ next.starts_at.strftime('%d.%m') }} בשעה {{ next.starts_at.strftime('%H:%M') }}, עם {{ next.trainer_name }}.
+                יום {{ next.day_name }} {{ next.starts_at.strftime('%d.%m') }} בשעה <span dir="ltr">{{ next.starts_at.strftime('%H:%M') }}–{{ next.ends_at.strftime('%H:%M') }}</span>, עם {{ next.trainer_name }}.
             </p>
         {% elif status.active %}
             <p class="dash-next">אין לך אימונים קרובים. זה הזמן לבחור את הבא.</p>
@@ -88,7 +88,7 @@
                 </div>
                 <div class="session-info">
                     <strong>{{ t.special_type_name or 'אימון רגיל' }}</strong>
-                    <span>{{ t.starts_at.strftime('%H:%M') }} · עם {{ t.trainer_name }}</span>
+                    <span><span dir="ltr">{{ t.starts_at.strftime('%H:%M') }}–{{ t.ends_at.strftime('%H:%M') }}</span> · עם {{ t.trainer_name }}</span>
                 </div>
                 {% if t.is_paid %}<span class="badge">בתשלום</span>{% endif %}
             </div>

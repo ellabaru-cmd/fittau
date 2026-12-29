@@ -4,7 +4,7 @@ from datetime import timedelta
 import clock
 import config
 from db import db_cursor
-from services.registrations import DAY_NAMES
+from services.registrations import DAY_NAMES, ends_at
 
 KINDS = {'regular': 'רגיל', 'special': 'מיוחד'}
 
@@ -64,6 +64,7 @@ def trainee_view(trainee_id, kind=None):
     for row in rows:
         row['free'] = max(row['capacity'] - row['registered'], 0)
         row['day_name'] = DAY_NAMES[row['day_of_week'] - 1]
+        row['ends_at'] = ends_at(row['starts_at'])
         if not days or days[-1]['date'] != row['training_date']:
             days.append({'date': row['training_date'], 'day_name': row['day_name'],
                          'trainings': []})
