@@ -21,7 +21,7 @@
         <tbody>
         {% for t in day.trainings %}
             <tr>
-                <td>{{ t.starts_at.strftime('%H:%M') }}</td>
+                <td><span dir="ltr">{{ t.starts_at.strftime('%H:%M') }}–{{ t.ends_at.strftime('%H:%M') }}</span></td>
                 <td>
                     {% if t.special_type_name %}
                         {{ t.special_type_name }}

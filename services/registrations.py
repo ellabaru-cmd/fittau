@@ -8,6 +8,11 @@ from db import db_cursor, get_db
 DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
 
+def ends_at(starts_at):
+    """שעת הסיום של אימון. משך האימון אחיד לכל האימונים, ולכן היא מחושבת ולא נשמרת."""
+    return starts_at + timedelta(minutes=config.TRAINING_MINUTES)
+
+
 class BusinessRuleError(Exception):
     """הפעולה נחסמה בגלל כלל עסקי. ההודעה מוצגת למתאמן כמו שהיא."""
 
@@ -44,6 +49,7 @@ def upcoming_for(trainee_id):
         rows = cur.fetchall()
     for row in rows:
         row['day_name'] = DAY_NAMES[row['day_of_week'] - 1]
+        row['ends_at'] = ends_at(row['starts_at'])
     return rows
 
 
@@ -109,6 +115,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
         training = cur.fetchone()
         if training is None:
             raise BusinessRuleError('האימון לא נמצא.')
+        training['ends_at'] = ends_at(training['starts_at'])
 
         # 1-2. מנוי בתוקף והצהרה חתומה
         # כלל (הנחיות, "רקע"): רק בעל מנוי בתוקף מבצע פעולות שקשורות לאימונים.
@@ -210,6 +217,7 @@ def history_for(trainee_id):
         rows = cur.fetchall()
     for row in rows:
         row['day_name'] = DAY_NAMES[row['day_of_week'] - 1]
+        row['ends_at'] = ends_at(row['starts_at'])
     future = [r for r in rows if r['starts_at'] > now]
     past = [r for r in rows if r['starts_at'] <= now][::-1]
     return future, past

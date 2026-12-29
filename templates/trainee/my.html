@@ -22,7 +22,7 @@
             <tr>
                 <td>{{ r.starts_at.strftime('%d.%m.%Y') }}</td>
                 <td>{{ r.day_name }}</td>
-                <td>{{ r.starts_at.strftime('%H:%M') }}</td>
+                <td><span dir="ltr">{{ r.starts_at.strftime('%H:%M') }}–{{ r.ends_at.strftime('%H:%M') }}</span></td>
                 <td>{{ kind_cell(r) }}</td>
                 <td>{{ r.trainer_name }}</td>
                 <td>
@@ -55,7 +55,7 @@
         {% for r in past %}
             <tr>
                 <td>{{ r.starts_at.strftime('%d.%m.%Y') }}</td>
-                <td>{{ r.starts_at.strftime('%H:%M') }}</td>
+                <td><span dir="ltr">{{ r.starts_at.strftime('%H:%M') }}–{{ r.ends_at.strftime('%H:%M') }}</span></td>
                 <td>{{ kind_cell(r) }}</td>
                 <td>{{ r.trainer_name }}</td>
                 <td>
