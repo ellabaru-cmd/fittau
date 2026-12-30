@@ -4,7 +4,7 @@
 <h1>מתאמנים</h1>
 
 <form method="get" class="filters">
-    <input type="search" name="q" value="{{ q }}" placeholder="חיפוש לפי שם או ת״ז">
+    <input type="search" name="q" value="{{ q }}" placeholder="שם, ת״ז, דוא״ל או טלפון" aria-label="חיפוש מתאמנים">
     <button type="submit" class="btn btn-primary">חיפוש</button>
     {% if q %}<a class="btn" href="{{ url_for('manager.trainees') }}">ניקוי</a>{% endif %}
 </form>

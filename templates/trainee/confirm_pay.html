@@ -10,7 +10,7 @@
         <tr><th>מועד</th><td>{{ t.starts_at.strftime('%d.%m.%Y') }}, בשעה <span dir="ltr">{{ t.starts_at.strftime('%H:%M') }}–{{ t.ends_at.strftime('%H:%M') }}</span></td></tr>
         <tr><th>מחיר</th><td>₪{{ '%.0f' % t.price }}</td></tr>
     </table>
-    <div class="alert alert-error">אין החזר כספי: גם אם תבטלי את ההרשמה, התשלום לא יוחזר.</div>
+    <div class="alert alert-error">אין החזר כספי: גם אם ההרשמה תבוטל, התשלום לא יוחזר.</div>
     <form method="post" action="{{ url_for('trainee.register') }}">
         <input type="hidden" name="slot_id" value="{{ t.slot_id }}">
         <input type="hidden" name="training_date" value="{{ t.training_date.isoformat() }}">

@@ -3,7 +3,9 @@ from datetime import datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 
 import clock
+import config
 from db import db_cursor
+from services.registrations import ends_at
 
 
 # הגבלות של סוג אימון מיוחד. אותם ערכים כמו ה-CHECK בסכמה,
@@ -43,10 +45,11 @@ class SpecialType:
         return self._price
 
     @classmethod
-    def all(cls):
-        """כל הסוגים, לפי שם."""
+    def all(cls, text=''):
+        """כל הסוגים לפי שם, או רק אלה שהשם שלהם מכיל את הטקסט."""
         with db_cursor() as cur:
-            cur.execute('SELECT * FROM special_training_type ORDER BY type_name')
+            cur.execute('SELECT * FROM special_training_type WHERE type_name LIKE %s '
+                        'ORDER BY type_name', (f'%{text}%',))
             return [cls(row) for row in cur.fetchall()]
 
     @classmethod
@@ -141,36 +144,93 @@ def day_of_week(day):
     return day.isoweekday() % 7 + 1
 
 
+def _trainings(where, params):
+    """האימונים שעונים על התנאי, לפי מועד: מאמן, דרגת קושי, רשומים פעילים ומקומות פנויים."""
+    with db_cursor() as cur:
+        cur.execute(
+            'SELECT t.slot_id, t.training_date, t.special_type_name, tr.full_name AS trainer_name, '
+            'fs.start_time, fs.training_kind, st.difficulty, '
+            'COALESCE(st.max_participants, %s) AS capacity, COUNT(r.trainee_id) AS registered '
+            'FROM training t JOIN trainer tr ON tr.id_number = t.trainer_id '
+            'JOIN fixed_slot fs ON fs.slot_id = t.slot_id '
+            'LEFT JOIN special_training_type st ON st.type_name = t.special_type_name '
+            'LEFT JOIN registration r ON r.slot_id = t.slot_id '
+            "AND r.training_date = t.training_date AND r.status = 'active' "
+            f'WHERE {where} '
+            'GROUP BY t.slot_id, t.training_date, t.special_type_name, tr.full_name, '
+            'fs.start_time, fs.training_kind, st.difficulty, st.max_participants '
+            'ORDER BY t.training_date, fs.start_time',
+            [config.MAX_REGULAR_PARTICIPANTS, *params])
+        rows = cur.fetchall()
+    for row in rows:
+        row['free'] = max(row['capacity'] - row['registered'], 0)
+    return rows
+
+
+def _schedule_row(slot, day, training):
+    """שורה אחת בלוח של המנהל: מועד, שעות, והאימון שקיים בו או None."""
+    starts_at = datetime.combine(day, time()) + slot['start_time']
+    return {'slot': slot, 'starts_at': starts_at, 'ends_at': ends_at(starts_at),
+            'is_past': starts_at <= clock.now(), 'training': training}
+
+
 def week_view(start):
     """הלוח של שבוע אחד: לכל יום, כל המועדים הקבועים שלו, ולכל מועד האימון שקיים בו או None."""
     end = start + timedelta(days=6)
     with db_cursor() as cur:
         cur.execute('SELECT * FROM fixed_slot ORDER BY day_of_week, start_time')
         slots = cur.fetchall()
-        cur.execute(
-            'SELECT t.slot_id, t.training_date, t.special_type_name, tr.full_name AS trainer_name, '
-            "COUNT(r.trainee_id) AS registered "
-            'FROM training t JOIN trainer tr ON tr.id_number = t.trainer_id '
-            'LEFT JOIN registration r ON r.slot_id = t.slot_id '
-            "AND r.training_date = t.training_date AND r.status = 'active' "
-            'WHERE t.training_date BETWEEN %s AND %s '
-            'GROUP BY t.slot_id, t.training_date, t.special_type_name, tr.full_name',
-            (start, end))
-        trainings = {(row['slot_id'], row['training_date']): row for row in cur.fetchall()}
+    trainings = {(row['slot_id'], row['training_date']): row
+                 for row in _trainings('t.training_date BETWEEN %s AND %s', (start, end))}
 
-    now = clock.now()
     days = []
     for i in range(7):
         day = start + timedelta(days=i)
-        rows = []
-        for slot in slots:
-            if slot['day_of_week'] != day_of_week(day):
-                continue
-            starts_at = datetime.combine(day, time()) + slot['start_time']
-            rows.append({'slot': slot, 'starts_at': starts_at,
-                         'is_past': starts_at <= now,
-                         'training': trainings.get((slot['slot_id'], day))})
+        rows = [_schedule_row(slot, day, trainings.get((slot['slot_id'], day)))
+                for slot in slots if slot['day_of_week'] == day_of_week(day)]
         days.append({'date': day, 'day_name': DAY_NAMES[i], 'rows': rows})
+    return days
+
+
+def search_upcoming(text):
+    """אימונים שעוד לא התחילו, שהסוג או המאמן שלהם מכילים את הטקסט, מקובצים לפי יום."""
+    pattern = f'%{text}%'
+    # לאימון רגיל אין סוג, ולכן מחפשים בשם שמוצג בלוח
+    found = _trainings(
+        "TIMESTAMP(t.training_date, fs.start_time) > %s AND "
+        "(COALESCE(t.special_type_name, 'אימון רגיל') LIKE %s OR tr.full_name LIKE %s)",
+        (clock.now(), pattern, pattern))
+    days = []
+    for training in found:
+        day = training['training_date']
+        if not days or days[-1]['date'] != day:
+            days.append({'date': day, 'day_name': DAY_NAMES[day_of_week(day) - 1], 'rows': []})
+        days[-1]['rows'].append(_schedule_row(training, day, training))
+    return days
+
+
+def free_slots(from_day, days_ahead=14, search_days=366):
+    """מועדים בלי אימון, לטופס ההוספה: מהמועד הפנוי הראשון החל מ-from_day, ושבועיים קדימה.
+
+    מחזירה רשימת ימים, ובכל יום שורות כמו בלוח. ריקה אם אין מועד פנוי ב-search_days הימים.
+    """
+    with db_cursor() as cur:
+        cur.execute('SELECT * FROM fixed_slot ORDER BY day_of_week, start_time')
+        slots = cur.fetchall()
+        cur.execute('SELECT slot_id, training_date FROM training WHERE training_date >= %s',
+                    (from_day,))
+        taken = {(row['slot_id'], row['training_date']) for row in cur.fetchall()}
+
+    days = []
+    for i in range(search_days):
+        day = from_day + timedelta(days=i)
+        if days and day >= days[0]['date'] + timedelta(days=days_ahead):
+            break
+        rows = [_schedule_row(slot, day, None) for slot in slots
+                if slot['day_of_week'] == day_of_week(day) and (slot['slot_id'], day) not in taken]
+        rows = [row for row in rows if not row['is_past']]
+        if rows:
+            days.append({'date': day, 'day_name': DAY_NAMES[day_of_week(day) - 1], 'rows': rows})
     return days
 
 

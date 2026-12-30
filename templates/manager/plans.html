@@ -17,7 +17,8 @@
             <td>
                 <form method="post" class="inline-form">
                     <input type="hidden" name="plan_name" value="{{ p.plan_name }}">
-                    <input type="number" name="price" value="{{ p.price }}" min="0" max="99999.99" step="0.01" required>
+                    <input type="number" name="price" value="{{ p.price }}" min="0" max="99999.99" step="0.01" required
+                           aria-label="מחיר חדש למנוי {{ p.plan_name }}">
                     <button type="submit" class="btn btn-primary">שמירה</button>
                 </form>
             </td>

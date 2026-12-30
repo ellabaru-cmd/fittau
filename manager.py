@@ -79,12 +79,13 @@ def _trainer_errors(form, is_new):
 @bp.route('/trainers')
 @manager_required
 def trainers():
-    """רשימת המאמנים, עם סינון: פעילים (ברירת מחדל), הוסרו או כולם."""
+    """רשימת המאמנים, עם חיפוש (?q=) וסינון: פעילים (ברירת מחדל), הוסרו או כולם."""
     status = request.args.get('status', 'active')
     if status not in ('active', 'removed', 'all'):
         status = 'active'
+    q = request.args.get('q', '').strip()
     return render_template('manager/trainers.html',
-                           trainers=Trainer.all(status), status=status)
+                           trainers=Trainer.all(status, q), status=status, q=q)
 
 
 @bp.route('/trainers/new', methods=['GET', 'POST'])
@@ -172,7 +173,8 @@ def trainer_certs(trainer_id):
 @bp.route('/types/<type_name>/edit', methods=['GET', 'POST'])
 @manager_required
 def types(type_name=None):
-    """טבלת הסוגים, וטופס אחד מתחתיה: הוספה, או עריכה כשיש type_name."""
+    """טופס אחד בראש הדף (הוספה, או עריכה כשיש type_name), ומתחתיו טבלת הסוגים עם חיפוש."""
+    q = request.args.get('q', '').strip()
     editing = None
     if type_name:
         editing = SpecialType.find(type_name)
@@ -186,14 +188,14 @@ def types(type_name=None):
                     'registration_price': editing.price}
         else:
             form = {}
-        return render_template('manager/types.html', types=SpecialType.all(),
+        return render_template('manager/types.html', types=SpecialType.all(q), q=q,
                                form=form, editing=editing)
 
     errors, values = SpecialType.validate(request.form, is_new=editing is None)
     if errors:
         for message in errors:
             flash(message, 'error')
-        return render_template('manager/types.html', types=SpecialType.all(),
+        return render_template('manager/types.html', types=SpecialType.all(q), q=q,
                                form=request.form, editing=editing)
 
     if editing:
@@ -241,13 +243,29 @@ def _parse_date(text, default=None):
 @bp.route('/schedule')
 @manager_required
 def schedule():
-    """הלוח של שבוע אחד, עם ניווט לשבוע הקודם והבא דרך ?week=."""
+    """הלוח של שבוע אחד (?week=), או תוצאות חיפוש של אימונים קרובים (?q=).
+
+    בראש הדף טופס להוספת אימון, עם המועדים הפנויים מהשבוע המוצג והלאה.
+    """
+    q = request.args.get('q', '').strip()
     start = schedule_service.week_start(_parse_date(request.args.get('week'), clock.today()))
-    return render_template('manager/schedule.html',
-                           days=schedule_service.week_view(start), start=start,
+    days = schedule_service.search_upcoming(q) if q else schedule_service.week_view(start)
+    return render_template('manager/schedule.html', q=q, days=days, start=start,
+                           free_days=schedule_service.free_slots(max(start, clock.today())),
                            prev_week=start - timedelta(days=7),
                            next_week=start + timedelta(days=7),
                            this_week=schedule_service.week_start(clock.today()))
+
+
+@bp.route('/schedule/add')
+@manager_required
+def add_training():
+    """הטופס שבראש הלוח: המועד שנבחר מגיע כ-"מזהה מועד|תאריך", וממשיכים לדף השיבוץ."""
+    slot_id, _, day = request.args.get('slot', '').partition('|')
+    if not slot_id or not _parse_date(day):
+        flash('יש לבחור מועד לאימון.', 'error')
+        return redirect(url_for('manager.schedule'))
+    return redirect(url_for('manager.new_training', slot_id=slot_id, date=day))
 
 
 @bp.route('/schedule/new', methods=['GET', 'POST'])
@@ -353,7 +371,7 @@ def plans():
 @bp.route('/trainees')
 @manager_required
 def trainees():
-    """טבלת מתאמנים עם חיפוש לפי שם או ת"ז (?q=)."""
+    """טבלת מתאמנים עם חיפוש לפי שם, ת"ז, דוא"ל או טלפון (?q=)."""
     q = request.args.get('q', '').strip()
     return render_template('manager/trainees.html', q=q, trainees=trainees_service.search(q))
 

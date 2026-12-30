@@ -7,14 +7,21 @@
     <a class="btn btn-primary" href="{{ url_for('manager.trainer_form') }}">הוספת מאמן</a>
 </p>
 
+<form method="get" class="filters">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="שם, ת״ז או טלפון" aria-label="חיפוש מאמנים">
+    <button type="submit" class="btn btn-primary">חיפוש</button>
+    {% if q %}<a class="btn" href="{{ url_for('manager.trainers', status=status) }}">ניקוי</a>{% endif %}
+</form>
+
 <p class="filters">
     הצגה:
     <a class="btn {% if status == 'active' %}btn-primary{% endif %}"
-       href="{{ url_for('manager.trainers', status='active') }}">פעילים</a>
+       href="{{ url_for('manager.trainers', status='active', q=q or None) }}">פעילים</a>
     <a class="btn {% if status == 'removed' %}btn-primary{% endif %}"
-       href="{{ url_for('manager.trainers', status='removed') }}">הוסרו</a>
+       href="{{ url_for('manager.trainers', status='removed', q=q or None) }}">הוסרו</a>
     <a class="btn {% if status == 'all' %}btn-primary{% endif %}"
-       href="{{ url_for('manager.trainers', status='all') }}">כולם</a>
+       href="{{ url_for('manager.trainers', status='all', q=q or None) }}">כולם</a>
 </p>
 
 {% if trainers %}
@@ -46,7 +53,8 @@
                 {% if trainer.is_active %}
                 <a class="btn" href="{{ url_for('manager.trainer_certs', trainer_id=trainer.id) }}">הסמכות</a>
                 <form method="post" action="{{ url_for('manager.remove_trainer', trainer_id=trainer.id) }}"
-                      class="inline-form">
+                      class="inline-form"
+                      onsubmit='return confirm({{ ("להסיר את " ~ trainer.full_name ~ " מרשימת המאמנים הפעילים? אימונים שכבר שובצו יתקיימו כמתוכנן.")|tojson }});'>
                     <button type="submit" class="btn btn-danger">הסרה</button>
                 </form>
                 {% endif %}
@@ -56,6 +64,6 @@
     </tbody>
 </table>
 {% else %}
-<div class="alert">אין מאמנים להצגה.</div>
+<div class="alert">{% if q %}לא נמצאו מאמנים עבור "{{ q }}"{% if status != 'all' %} ברשימה הזו. <a href="{{ url_for('manager.trainers', status='all', q=q) }}">חיפוש בכל המאמנים</a>{% endif %}{% else %}אין מאמנים להצגה.{% endif %}</div>
 {% endif %}
 {% endblock %}

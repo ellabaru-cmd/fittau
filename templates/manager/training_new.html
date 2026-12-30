@@ -12,7 +12,7 @@
     <input type="hidden" name="date" value="{{ training_date.isoformat() }}">
     <label>סוג האימון
         <select name="type_name" required>
-            <option value="">בחרי סוג</option>
+            <option value="">בחירת סוג</option>
             {% for t in types %}
             <option value="{{ t }}" {% if t == type_name %}selected{% endif %}>{{ t }}</option>
             {% endfor %}

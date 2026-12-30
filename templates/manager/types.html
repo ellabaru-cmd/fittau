@@ -3,6 +3,37 @@
 {% block content %}
 <h1>סוגי אימונים מיוחדים</h1>
 
+<h2 id="type-form">{% if editing %}עריכת "{{ editing.name }}"{% else %}הוספת סוג חדש{% endif %}</h2>
+<form method="post" class="form form-wide"
+      action="{% if editing %}{{ url_for('manager.types', type_name=editing.name) }}{% else %}{{ url_for('manager.types') }}{% endif %}">
+    <label>שם הסוג
+        {% if editing %}
+            {# השם הוא המפתח של הסוג, ולכן לא משתנה בעריכה #}
+            <input value="{{ editing.name }}" disabled>
+        {% else %}
+            <input name="type_name" value="{{ form.type_name }}" maxlength="50" required>
+        {% endif %}
+    </label>
+    <label>דרגת קושי (1 עד 5)
+        <input name="difficulty" type="number" min="1" max="5" value="{{ form.difficulty }}" required>
+    </label>
+    <label>מקסימום משתתפים (1 עד 20)
+        <input name="max_participants" type="number" min="1" max="20" value="{{ form.max_participants }}" required>
+    </label>
+    <label>מחיר הרשמה (₪)
+        <input name="registration_price" type="number" min="0" step="0.01" value="{{ form.registration_price }}" required>
+    </label>
+    <button type="submit" class="btn btn-primary">{% if editing %}שמירה{% else %}הוספה{% endif %}</button>
+    {% if editing %}<a class="btn" href="{{ url_for('manager.types') }}">ביטול</a>{% endif %}
+</form>
+
+<h2>כל הסוגים</h2>
+<form method="get" action="{{ url_for('manager.types') }}" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="שם הסוג" aria-label="חיפוש סוגי אימונים">
+    <button type="submit" class="btn btn-primary">חיפוש</button>
+    {% if q %}<a class="btn" href="{{ url_for('manager.types') }}">ניקוי</a>{% endif %}
+</form>
+
 {% if types %}
 <table class="table">
     <thead>
@@ -27,30 +58,6 @@
     </tbody>
 </table>
 {% else %}
-<div class="alert">עוד אין סוגי אימונים מיוחדים.</div>
+<div class="alert">{% if q %}לא נמצאו סוגים עבור "{{ q }}".{% else %}עוד אין סוגי אימונים מיוחדים.{% endif %}</div>
 {% endif %}
-
-<h2 id="type-form">{% if editing %}עריכת "{{ editing.name }}"{% else %}הוספת סוג חדש{% endif %}</h2>
-<form method="post" class="form"
-      action="{% if editing %}{{ url_for('manager.types', type_name=editing.name) }}{% else %}{{ url_for('manager.types') }}{% endif %}">
-    <label>שם הסוג
-        {% if editing %}
-            {# השם הוא המפתח של הסוג, ולכן לא משתנה בעריכה #}
-            <input value="{{ editing.name }}" disabled>
-        {% else %}
-            <input name="type_name" value="{{ form.type_name }}" maxlength="50" required>
-        {% endif %}
-    </label>
-    <label>דרגת קושי (1 עד 5)
-        <input name="difficulty" type="number" min="1" max="5" value="{{ form.difficulty }}" required>
-    </label>
-    <label>מקסימום משתתפים (1 עד 20)
-        <input name="max_participants" type="number" min="1" max="20" value="{{ form.max_participants }}" required>
-    </label>
-    <label>מחיר הרשמה (₪)
-        <input name="registration_price" type="number" min="0" step="0.01" value="{{ form.registration_price }}" required>
-    </label>
-    <button type="submit" class="btn btn-primary">{% if editing %}שמירה{% else %}הוספה{% endif %}</button>
-    {% if editing %}<a class="btn" href="{{ url_for('manager.types') }}">ביטול</a>{% endif %}
-</form>
 {% endblock %}

@@ -3,28 +3,63 @@
 {% block content %}
 <h1>לוח אימונים</h1>
 
+<h2>הוספת אימון</h2>
+{% if free_days %}
+<form method="get" action="{{ url_for('manager.add_training') }}" class="filters">
+    <select name="slot" aria-label="מועד האימון החדש" required>
+        <option value="">בחירת מועד פנוי</option>
+        {% for day in free_days %}
+        <optgroup label="יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}">
+            {% for row in day.rows %}
+            <option value="{{ row.slot.slot_id }}|{{ day.date.isoformat() }}">{{ row.starts_at.strftime('%d.%m') }} בשעה {{ row.starts_at.strftime('%H:%M') }}, אימון {{ 'מיוחד' if row.slot.training_kind == 'special' else 'רגיל' }}</option>
+            {% endfor %}
+        </optgroup>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">הוספת אימון</button>
+</form>
+<p class="muted">מוצגים המועדים הפנויים הקרובים. למועד רחוק יותר, עוברים לשבוע המתאים בלוח.</p>
+{% else %}
+<div class="alert">אין מועדים פנויים בשנה הקרובה.</div>
+{% endif %}
+
+<h2>{% if q %}אימונים קרובים עבור "{{ q }}"{% else %}האימונים בלוח{% endif %}</h2>
+<form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="סוג אימון או שם מאמן" aria-label="חיפוש אימונים קרובים">
+    <button type="submit" class="btn btn-primary">חיפוש</button>
+    {% if q %}<a class="btn" href="{{ url_for('manager.schedule') }}">חזרה ללוח השבועי</a>{% endif %}
+</form>
+
+{% if not q %}
 <p class="filters">
     <a class="btn" href="{{ url_for('manager.schedule', week=prev_week.isoformat()) }}">→ שבוע קודם</a>
     <a class="btn" href="{{ url_for('manager.schedule', week=this_week.isoformat()) }}">השבוע</a>
     <a class="btn" href="{{ url_for('manager.schedule', week=next_week.isoformat()) }}">שבוע הבא ←</a>
 </p>
 <p>השבוע של {{ start.strftime('%d.%m.%Y') }}. מועד שעוד לא שובץ בו אימון אפשר לשבץ מכאן.</p>
+{% elif not days %}
+<div class="alert">לא נמצאו אימונים קרובים.</div>
+{% endif %}
 
 {% for day in days %}
     {% if day.rows %}
-    <h2>יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}</h2>
-    <table class="table">
+    <h3>יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}</h3>
+    <table class="table table-cards">
         <thead>
-            <tr><th>שעה</th><th>סוג</th><th>מאמן</th><th>רשומים</th><th>פעולה</th></tr>
+            <tr><th>שעה</th><th>סוג</th><th>מאמן</th><th>רשומים</th><th>מקומות פנויים</th><th>פעולה</th></tr>
         </thead>
         <tbody>
         {% for row in day.rows %}
             <tr>
-                <td>{{ row.starts_at.strftime('%H:%M') }}</td>
+                <td><span dir="ltr">{{ row.starts_at.strftime('%H:%M') }}–{{ row.ends_at.strftime('%H:%M') }}</span></td>
                 {% if row.training %}
-                    <td>{{ row.training.special_type_name or 'אימון רגיל' }}</td>
+                    <td>
+                        {{ row.training.special_type_name or 'אימון רגיל' }}
+                        {% if row.training.special_type_name %}<span class="badge">רמה {{ row.training.difficulty }}</span>{% endif %}
+                    </td>
                     <td>{{ row.training.trainer_name }}</td>
-                    <td>{{ row.training.registered }}</td>
+                    <td data-label="רשומים">{{ row.training.registered }}</td>
+                    <td data-label="מקומות פנויים">{{ row.training.free }} מתוך {{ row.training.capacity }}</td>
                     <td>
                         {% if row.is_past %}
                             <span class="badge">עבר</span>
@@ -34,7 +69,7 @@
                     </td>
                 {% else %}
                     <td>{{ 'מיוחד' if row.slot.training_kind == 'special' else 'רגיל' }}</td>
-                    <td colspan="2"><span class="badge">לא שובץ</span></td>
+                    <td colspan="3"><span class="badge">לא שובץ</span></td>
                     <td>
                         {% if not row.is_past %}
                         <a class="btn btn-primary"

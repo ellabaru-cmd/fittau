@@ -29,15 +29,16 @@ def approve(trainee_id):
 # D9: צפייה במתאמנים
 # ---------------------------------------------------------------------
 def search(text=''):
-    """כל המתאמנים, או רק אלה שהשם או ת"ז שלהם מכילים את הטקסט."""
+    """כל המתאמנים, או רק אלה שהשם, ת"ז, הדוא"ל או הטלפון שלהם מכילים את הטקסט."""
     text = (text or '').strip()
     sql = ('SELECT id_number, full_name, email, phone, registration_date, is_approved '
            'FROM trainee')
     params = ()
     if text:
-        sql += ' WHERE full_name LIKE %s OR id_number LIKE %s'
+        sql += ' WHERE full_name LIKE %s OR id_number LIKE %s OR email LIKE %s OR phone LIKE %s'
         pattern = f'%{text}%'
-        params = (pattern, pattern)
+        # הטלפונים שמורים בלי מקף, ולכן מחפשים גם בלעדיו
+        params = (pattern, pattern, pattern, f'%{text.replace("-", "") or text}%')
     with db_cursor() as cur:
         cur.execute(sql + ' ORDER BY full_name', params)
         return cur.fetchall()

@@ -1,5 +1,7 @@
 {% extends 'layout.html' %}
 {% block title %}לוח אימונים · FITTAU{% endblock %}
+{# אחרי הרשמה חוזרים ליום של האימון, וההודעה מוצגת שם ולא בראש הדף #}
+{% block messages %}{% if not focus_day %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
 <h1>לוח אימונים</h1>
 <p>האימונים של {{ window_days }} הימים הקרובים. אפשר להירשם עד תחילת האימון.</p>
@@ -13,8 +15,13 @@
 </p>
 
 {% for day in days %}
-    <h2>יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}</h2>
-    <table class="table">
+    <h2 id="day-{{ day.date.isoformat() }}">יום {{ day.day_name }}, {{ day.date.strftime('%d.%m.%Y') }}</h2>
+    {% if day.date == focus_day %}
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    <table class="table table-cards">
         <thead>
             <tr><th>שעה</th><th>אימון</th><th>מאמן</th><th>מקומות פנויים</th><th></th></tr>
         </thead>
@@ -31,10 +38,10 @@
                     {% endif %}
                 </td>
                 <td>{{ t.trainer_name }}</td>
-                <td>{{ t.free }} מתוך {{ t.capacity }}</td>
+                <td data-label="מקומות פנויים">{{ t.free }} מתוך {{ t.capacity }}</td>
                 <td>
                     {% if t.my_status == 'active' %}
-                        <span class="badge badge-success">רשומה</span>
+                        <span class="badge badge-success">נרשמת</span>
                     {% elif t.my_status == 'cancelled' %}
                         <span class="badge">ביטלת</span>
                     {% elif t.free == 0 %}
