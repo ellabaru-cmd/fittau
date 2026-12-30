@@ -93,7 +93,7 @@
             {% if loop.last %}<span class="badge">הכי משתלם</span>{% endif %}
             <h3>{{ p.plan_name }}</h3>
             <p class="price">{{ '%g'|format(p.price) }} ₪</p>
-            <p class="muted">ל-{{ p.duration_months }} {{ 'חודש' if p.duration_months == 1 else 'חודשים' }}
+            <p class="muted">{{ 'חודש אחד' if p.duration_months == 1 else 'ל-' ~ p.duration_months ~ ' חודשים' }}
                 {% if p.duration_months > 1 %}· {{ '%g'|format((p.price / p.duration_months)|round(0)) }} ₪ לחודש{% endif %}</p>
             <ul>
                 <li>עד {{ weekly_limit }} אימונים רגילים בשבוע</li>

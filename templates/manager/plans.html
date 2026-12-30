@@ -12,7 +12,7 @@
         {% for p in plans %}
         <tr>
             <td>{{ p.plan_name }}</td>
-            <td>{{ p.duration_months }} חודשים</td>
+            <td>{{ 'חודש אחד' if p.duration_months == 1 else p.duration_months ~ ' חודשים' }}</td>
             <td>{{ p.price }} ₪</td>
             <td>
                 <form method="post" class="inline-form">
