@@ -111,8 +111,11 @@ def schedule():
     kind = request.args.get('kind', '')
     if kind not in timetable.KINDS:
         kind = ''
-    return render_template('trainee/schedule.html',
-                           days=timetable.trainee_view(get_current_user().id, kind),
+    days = timetable.trainee_view(get_current_user().id, kind)
+    # ?day= מגיע אחרי הרשמה: היום שלידו מוצגת ההודעה. יום שלא מופיע בלוח = הודעה בראש הדף.
+    focus_day = next((d['date'] for d in days
+                      if d['date'].isoformat() == request.args.get('day')), None)
+    return render_template('trainee/schedule.html', days=days, focus_day=focus_day,
                            kind=kind, kinds=timetable.KINDS,
                            window_days=config.WINDOW_DAYS)
 
@@ -122,13 +125,16 @@ def schedule():
 @active_subscription_required
 def register():
     """הרשמה לאימון מהלוח. הבדיקות עצמן נמצאות ב-registrations.register."""
-    back = url_for('trainee.schedule', kind=request.form.get('kind') or None)
+    kind = request.form.get('kind') or None
     try:
         slot_id = int(request.form.get('slot_id', ''))
         training_date = date.fromisoformat(request.form.get('training_date', ''))
     except ValueError:
         flash('האימון לא נמצא.', 'error')
-        return redirect(back)
+        return redirect(url_for('trainee.schedule', kind=kind))
+    # חוזרים ליום של האימון בלוח, ולא לתחילת הדף
+    day = training_date.isoformat()
+    back = url_for('trainee.schedule', kind=kind, day=day, _anchor=f'day-{day}')
 
     # confirm=1 מגיע רק ממסך האישור של C6. המחיר נלקח מה-DB בתוך הטרנזקציה, לא מהטופס.
     confirm_paid = request.form.get('confirm') == '1'

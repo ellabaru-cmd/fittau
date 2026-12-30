@@ -85,12 +85,15 @@ fittau/
 ├── manager.py             # manager pages
 ├── manager_reports.py     # management reports pages
 ├── services/              # business rules and SQL, one file per area
+│   ├── home.py
 │   ├── users.py
 │   ├── subscriptions.py
+│   ├── plans.py
 │   ├── timetable.py
 │   ├── registrations.py
 │   ├── schedule.py
 │   ├── trainers.py
+│   ├── trainees.py
 │   └── reports.py
 ├── templates/             # Jinja2 pages: auth, trainee, manager, errors
 ├── static/                # style.css and logo

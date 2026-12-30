@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body id="top">
 {# אייקון קטן בקו דק. כל אייקון הוא קו (path) אחד או כמה, בגודל 24 על 24 #}
 {% macro icon(name) -%}
     {%- set paths = {
@@ -87,11 +87,13 @@
         {% endif %}
 
         <main>
+            {% block messages %}
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
                     <div class="alert alert-{{ category }}">{{ message }}</div>
                 {% endfor %}
             {% endwith %}
+            {% endblock %}
 
             {% block content %}{% endblock %}
         </main>
@@ -115,5 +117,14 @@
         </div>
         <p class="footer-copy">© 2027 FITTAU · פרויקט בקורס הנדסת מערכות מידע</p>
     </footer>
+
+    {# כפתור חזרה לתחילת העמוד: מופיע רק אחרי שגוללים למטה #}
+    <a href="#top" class="to-top" id="to-top" aria-label="חזרה לתחילת העמוד" hidden>↑</a>
+    <script>
+        const toTop = document.getElementById('to-top');
+        const showToTop = () => { toTop.hidden = window.scrollY < 400; };
+        window.addEventListener('scroll', showToTop, { passive: true });
+        showToTop();
+    </script>
 </body>
 </html>

@@ -55,15 +55,22 @@ class Trainer:
         return cls(row) if row else None
 
     @classmethod
-    def all(cls, status='active'):
-        """רשימת מאמנים לפי שם. status הוא 'active' (ברירת מחדל), 'removed' או 'all'."""
+    def all(cls, status='active', text=''):
+        """רשימת מאמנים לפי שם. status הוא 'active' (ברירת מחדל), 'removed' או 'all'.
+
+        text: אם לא ריק, רק מאמנים שהשם, ת"ז או הטלפון שלהם מכילים אותו.
+        """
         today = clock.today()
         if status == 'removed':
-            where, params = 'WHERE removal_date IS NOT NULL AND removal_date <= %s', (today,)
+            where, params = 'WHERE (removal_date IS NOT NULL AND removal_date <= %s)', [today]
         elif status == 'all':
-            where, params = '', ()
+            where, params = 'WHERE TRUE', []
         else:
-            where, params = 'WHERE removal_date IS NULL OR removal_date > %s', (today,)
+            where, params = 'WHERE (removal_date IS NULL OR removal_date > %s)', [today]
+        if text:
+            where += ' AND (full_name LIKE %s OR id_number LIKE %s OR phone LIKE %s)'
+            pattern = f'%{text}%'
+            params += [pattern, pattern, f'%{text.replace("-", "") or text}%']
         with db_cursor() as cur:
             cur.execute(f'SELECT * FROM trainer {where} ORDER BY full_name', params)
             rows = cur.fetchall()

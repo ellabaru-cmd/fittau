@@ -140,7 +140,7 @@ def register(trainee, slot_id, training_date, confirm_paid=False):
         """, (trainee.id, slot_id, training_date))
         existing = cur.fetchone()
         if existing and existing['status'] == 'active':
-            raise BusinessRuleError('את כבר רשומה לאימון הזה.')
+            raise BusinessRuleError('כבר נרשמת לאימון הזה.')
         if existing:
             raise BusinessRuleError('ביטלת את ההרשמה לאימון הזה, ולא ניתן להירשם אליו שוב.')
 

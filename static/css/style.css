@@ -700,3 +700,66 @@ main { flex: 1; width: 100%; box-sizing: border-box; }
 
 /* 53. כל התמונות בשחור-לבן, עם מעט יותר ניגודיות */
 .photo[style] { filter: grayscale(1) contrast(1.08); }
+
+/* ===== תיקוני נוחות ונגישות ===== */
+
+/* 54. הכיתוב הקטן בלוגו שבתחתית: צבע בהיר יותר, כדי שיהיה קריא על הרקע הכהה */
+.site-footer .brand-name small { color: #cbb6d8; }
+
+/* 55. כפתור חזרה לתחילת העמוד, קבוע בפינה */
+.to-top {
+    position: fixed; bottom: 20px; right: 20px; z-index: 20;
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--primary); color: #fff; border: 2px solid #fff;
+    font-size: 1.4em; font-weight: 700; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(20, 8, 28, 0.3);
+}
+.to-top[hidden] { display: none; }
+.to-top:hover, .to-top:focus-visible { background: var(--primary-dark); }
+
+/* 56. קפיצה ליום מסוים בלוח: משאירים מקום לכותרת העליונה הקבועה */
+main h2[id] { scroll-margin-top: 90px; }
+
+/* 57. טופס רחב: השדות זה לצד זה, כדי שהרשימה שמתחתיו תישאר קרובה */
+.form-wide {
+    max-width: none;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 4px 16px; align-items: end;
+}
+.form-wide input { max-width: none; }
+
+/* 58. רשימת בחירה בשורת הסינון, באותו מראה של שדה החיפוש */
+.filters { margin: 12px 0; }
+.filters select {
+    padding: 9px 12px; min-width: 260px; max-width: 100%;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: #fcfbfd; font: inherit;
+}
+.filters select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+@media (max-width: 700px) {
+    /* 59. סעיף 37 ביטל את הגלילה הצידה של טבלאות בטלפון, וכאן היא חוזרת */
+    .table { overflow-x: auto; }
+
+    /* 60. לוח אימונים בטלפון: כל אימון הוא כרטיס, והכפתור תמיד גלוי בצד */
+    .table-cards, .table-cards tbody { display: block; }
+    .table-cards thead { display: none; }
+    .table-cards tr {
+        display: grid; grid-template-columns: 1fr auto; column-gap: 12px;
+        padding: 12px 14px; background: var(--surface);
+        border-bottom: 1px solid var(--border);
+    }
+    .table-cards tbody tr:last-child { border-bottom: 0; }
+    .table-cards td {
+        display: block; grid-column: 1; padding: 1px 0;
+        border: 0; text-align: right; background: none; font-size: 1.1em;
+    }
+    .table-cards td + td { border-inline-start: 0; }
+    .table-cards td:first-child { font-weight: 700; }
+    .table-cards td:last-child { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+    .table-cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+}
