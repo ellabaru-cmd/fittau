@@ -10,6 +10,9 @@ on:
       - 'main'
   workflow_dispatch:
 
+concurrency:
+  group: azure-deploy
+
 jobs:
   build:
     runs-on: ubuntu-latest
