@@ -26,6 +26,7 @@
 | מנהלת | manager1@fittau.test | Fittau2027! |
 | מתאמן, מנוי שנתי | ori.shapira2@fittau.test | Fittau2027! |
 | מתאמן, מנוי שנתי | omer.friedman3@fittau.test | Fittau2027! |
+| מנהל, חשבון למתרגל | eran@fittau.test | Fittau2027! |
 
 החשבונות קיימים גם באתר החי וגם במחשב המקומי, אחרי הרצת קובצי ה-SQL.
 
